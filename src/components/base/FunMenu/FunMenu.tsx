@@ -73,7 +73,7 @@ const FunMenu = ({ config, isOpen, isAuthorized, isEditMode = false, onClose, on
   const visibleRows = resolveRows({
     rows,
     visitor,
-    signUpUrl: signUp?.url || Paths.SignUp,
+    guestUrl: returningGuest ? loginUrl : signUp?.url || Paths.SignUp,
     isTargeted: (lists) => isEditMode || checkVisibility(lists)
   });
 

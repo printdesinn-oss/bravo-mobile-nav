@@ -424,6 +424,17 @@ const checkNoVip = async () => {
   await newcomer.context().close();
 };
 
+const checkRegisteredOnly = async () => {
+  const page = await open({ width: 360, who: "returning", query: "&rows=all" });
+
+  await byId(page, "fun-menu-coin").click();
+  await settle(page);
+  await byId(page, "fun-menu-entry-only-registered").click();
+  await page.waitForURL("**/login");
+  check("a registered-only icon leads a guest with an account to login", true);
+  await page.context().close();
+};
+
 const checkAttention = async () => {
   const page = await open({ width: 360 });
   const lift = "[data-coin='lift']";
@@ -482,7 +493,7 @@ const run = async (tasks) => {
   results.filter(({ reason }) => reason).forEach(({ reason }) => failures.push(String(reason).split("\n", 4).join(" ")));
 };
 
-await run([checkDesktop(), checkReducedMotion(), checkBuilder(), checkInteractions(), checkRows(360), checkRows(470), checkAttention(), checkVip(), checkNoVip()]);
+await run([checkDesktop(), checkReducedMotion(), checkBuilder(), checkInteractions(), checkRows(360), checkRows(470), checkAttention(), checkVip(), checkNoVip(), checkRegisteredOnly()]);
 
 for (let index = 0; index < WIDTHS.length; index += 4) {
   await run(WIDTHS.slice(index, index + 4).map(checkWidth));

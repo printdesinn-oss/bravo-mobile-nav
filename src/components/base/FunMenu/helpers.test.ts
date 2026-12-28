@@ -23,7 +23,7 @@ describe("isAudienceMatched", () => {
 
 describe("resolveRows", () => {
   const resolve = (rows: TFunMenuRow[], visitor = player, isTargeted = () => true) =>
-    resolveRows({ rows, visitor, signUpUrl: "/signup", isTargeted });
+    resolveRows({ rows, visitor, guestUrl: "/signup", isTargeted });
   const icon = (name: string, isForRegistered = false) =>
     ({ name, isForRegistered, actionTypeSettings: { type: CardActionTypes.Link, url: `/${name}` } }) as TFunMenuIcon;
   const iconsRow = (...icons: TFunMenuIcon[]) =>

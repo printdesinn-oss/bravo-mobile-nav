@@ -53,7 +53,9 @@ const createAudienceField = (): SelectField => ({
 const createNodeFields = (nameLabel: string) => ({
   lists: createVisibilityListsField(),
   audience: createAudienceField(),
-  isForRegistered: createToggleField("Only for registered users: a guest goes to sign up"),
+  isForRegistered: createToggleField(
+    "Only for registered users: a new guest goes to sign up, a guest with an account goes to login"
+  ),
   name: createTranslatableTextField({ label: nameLabel }),
   // An empty link makes the item not clickable.
   actionTypeSettings: createCardActionTypeField({

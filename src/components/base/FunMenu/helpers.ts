@@ -27,7 +27,8 @@ export type TFunMenuRowView = {
 type TResolveRowsOptions = {
   rows?: TFunMenuRow[];
   visitor: TFunMenuVisitor;
-  signUpUrl: string;
+  /** Where an item for registered users leads a guest. */
+  guestUrl: string;
   isTargeted: (lists: TFunMenuNode["lists"]) => boolean;
 };
 
@@ -49,14 +50,14 @@ export const isAudienceMatched = (
   }
 };
 
-/** Filters the rows for the visitor. A guest who presses an item for registered users goes to the sign up page. */
-export const resolveRows = ({ rows = [], visitor, signUpUrl, isTargeted }: TResolveRowsOptions): TFunMenuRowView[] => {
+/** Filters the rows for the visitor. An item for registered users leads a guest to `guestUrl`. */
+export const resolveRows = ({ rows = [], visitor, guestUrl, isTargeted }: TResolveRowsOptions): TFunMenuRowView[] => {
   const prepare = <TNode extends TFunMenuNode>(nodes: TNode[] = []): TNode[] =>
     nodes
       .filter(({ audience, lists }) => isAudienceMatched(audience, visitor) && isTargeted(lists))
       .map((node) =>
         node.isForRegistered && !visitor.isAuthorized
-          ? { ...node, actionTypeSettings: { ...node.actionTypeSettings, type: CardActionTypes.Link, url: signUpUrl } }
+          ? { ...node, actionTypeSettings: { ...node.actionTypeSettings, type: CardActionTypes.Link, url: guestUrl } }
           : node
       );
 

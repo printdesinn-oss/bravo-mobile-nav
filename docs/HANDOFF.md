@@ -2,7 +2,7 @@
 
 ## What was tested, and what was not
 
-Tested on the local stand: types, lint, 25 unit tests, and 625 browser checks in Chrome at 320, 345, 360, 390, 469, 470, 600, 767 and 768px, for a new guest, a returning guest and a player.
+Tested on the local stand: types, lint, 25 unit tests, and 626 browser checks in Chrome at 320, 345, 360, 390, 469, 470, 600, 767 and 768px, for a new guest, a returning guest and a player.
 
 **Not tested:** the code has not run inside the real site. The stand uses stubs for the site's hooks, store and shared components. The patch was checked with `git apply` against the original files at `f512bb9`, but a full type check and build of `a4c-frontend` with it were not possible. Safari and real phones were not tested either. After the move, run the site's own type check, lint, tests and build, then go through the list at the end of this document.
 
@@ -62,7 +62,7 @@ The server does not know the screen width. Both the mobile and the desktop tree 
   - Icons and cards also have a label (text and type 1 to 4, type 3 by default) and a notification badge. A name that does not fit runs as a ticker.
   - Notice for a guest with an account (title with `{name}`, text with `{email}`), and the sign up button for a new guest.
 
-"Only for registered users": the item stays visible, but a guest who presses it goes to the sign up URL.
+"Only for registered users": the item stays visible, but a new guest who presses it goes to the sign up URL, and a guest with an account goes to login.
 
 The limits apply after the audience filter. To show different icons to guests and players, make two rows.
 
@@ -127,7 +127,6 @@ The site supports Chrome 80 and Safari 13.1. Some features used here are newer: 
 2. **Notification events.** There are counts for bonuses and inbox only. Wheel, challenge, missions, lootbox, advent and tournaments need a count from the backend. Bonuses are read on page load and when the site refetches them: a live update needs a push event.
 3. **Default texts** are in English. Translate them in the builder.
 4. **Guests by link.** Design wants banners for guests who came by a certain link. The visibility lists of the site filter guests by country only: tags work for logged-in players. This needs a new rule in the lists, for example by the `ref` cookie.
-5. **A returning guest and "only for registered users".** The item leads to sign up, as the specification says. For a guest with an account, login may fit better.
 
 ## Check after the move
 
