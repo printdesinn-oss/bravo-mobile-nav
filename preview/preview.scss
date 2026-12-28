@@ -63,6 +63,16 @@ body {
   overflow: hidden;
 }
 
+// The global scroll bar of the site.
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-bar-track) var(--scroll-bar-thumb);
+}
+
 #main-layout {
   flex: 1;
   overflow: hidden auto;
@@ -85,6 +95,15 @@ body {
       background: var(--semantic-surface-s3);
     }
   }
+}
+
+.new-event {
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--semantic-surface-s2);
+  text-align: center;
 }
 
 .placeholder {

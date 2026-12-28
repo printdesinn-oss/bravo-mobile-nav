@@ -57,11 +57,24 @@ const FunMenuAction = ({ children, action, className, label, testId, onAction }:
     }
   };
 
+  // Not clickable: no button for a screen reader, no press effect.
+  if (!isCardActionInteractive(action)) {
+    return (
+      <div
+        className={className}
+        role={label ? "img" : undefined}
+        aria-label={label}
+        data-testid={testId}
+      >
+        {children}
+      </div>
+    );
+  }
+
   return (
     <button
       type="button"
       className={className}
-      disabled={!isCardActionInteractive(action)}
       aria-label={label}
       onClick={handleClick}
       data-testid={testId}

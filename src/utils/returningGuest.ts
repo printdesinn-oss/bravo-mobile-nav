@@ -3,6 +3,7 @@ import { CookieName } from "@/enums";
 
 export type TReturningGuest = {
   email?: string;
+  firstName?: string;
 };
 
 export const maskEmail = (email: string): string => {
@@ -24,9 +25,9 @@ export const getReturningGuest = (): TReturningGuest | null => {
   }
 
   try {
-    const { id, email } = JSON.parse(String(userCookie)) ?? {};
+    const { id, email, firstName } = JSON.parse(String(userCookie)) ?? {};
 
-    return id ? { email } : null;
+    return id ? { email, firstName } : null;
   } catch {
     return null;
   }

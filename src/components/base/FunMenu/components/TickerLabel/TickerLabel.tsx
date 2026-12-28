@@ -7,7 +7,6 @@ type TTickerLabelProps = {
   isRunning: boolean;
 };
 
-const SIDE_GAP = 4;
 const GAP = 18;
 const SPEED = 24;
 const MOVING_SHARE = 0.78;
@@ -19,10 +18,29 @@ const TickerLabel = ({ text, isRunning }: TTickerLabelProps) => {
   const [distance, setDistance] = useState(0);
 
   useLayoutEffect(() => {
-    const width = textRef.current?.offsetWidth ?? 0;
-    const cellWidth = rootRef.current?.parentElement?.clientWidth ?? width;
+    const label = textRef.current;
+    const cell = rootRef.current?.parentElement;
 
-    setDistance(width > cellWidth - SIDE_GAP * 2 ? width + GAP : 0);
+    if (!label || !cell) {
+      return;
+    }
+
+    const measure = () => {
+      const { paddingLeft, paddingRight } = getComputedStyle(cell);
+      const cellWidth = cell.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+
+      setDistance(label.offsetWidth > cellWidth ? label.offsetWidth + GAP : 0);
+    };
+
+    measure();
+
+    // The cell changes with the screen, the text changes when the font has loaded.
+    const observer = new ResizeObserver(measure);
+
+    observer.observe(cell);
+    observer.observe(label);
+
+    return () => observer.disconnect();
   }, [text]);
 
   const tickerStyles = {

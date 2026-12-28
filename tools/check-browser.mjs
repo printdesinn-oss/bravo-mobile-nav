@@ -18,7 +18,7 @@ const check = (name, isOk, detail = "") => {
 
 mkdirSync(SHOTS, { recursive: true });
 
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch({ ignoreDefaultArgs: ["--hide-scrollbars"], channel: "chrome" });
 
 const open = async ({ width, who = "player", query = "", reducedMotion = "no-preference", height = 800 }) => {
   const context = await browser.newContext({
@@ -49,6 +49,17 @@ const near = (left, right) => Math.abs(left - right) <= 1;
 const shot = (page, name) => page.screenshot({ path: `${SHOTS}/${name}.png` });
 const hasNoOverflow = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+// Head, then blocks: each block except the first one has the line above it.
+const hasDividers = (page) =>
+  byId(page, "fun-menu").evaluate((menu) => {
+    const [, ...blocks] = menu.querySelector("[data-sheet-scroll]").children;
+
+    return (
+      blocks.length > 1 &&
+      blocks.every((block, index) => (getComputedStyle(block, "::before").height === "1px") === index > 0)
+    );
+  });
 
 const checkWidth = async (width) => {
   const isWide = width >= 470;
@@ -91,6 +102,7 @@ const checkWidth = async (width) => {
         })
       )
     );
+    check(`${width}/${who} a divider above every block but the first`, await hasDividers(page));
     await shot(page, `${width}-${who}-fun`);
 
     await page.keyboard.press("Escape");
@@ -112,8 +124,36 @@ const checkWidth = async (width) => {
       await shot(page, `${width}-sidebar`);
     }
 
+    // From the press on: the page stays inert, dark and out of reach in every frame.
+    await page.evaluate(() => {
+      const main = document.querySelector("#main-layout");
+      const frames = (window.handOver = []);
+      const startedAt = performance.now();
+      const step = () => {
+        const dim = [...document.querySelectorAll("[data-sheet-scrim]")].reduce((sum, { style }) => sum + Number(style.opacity), 0);
+        const hit = document.elementFromPoint(innerWidth - 4, 300);
+
+        frames.push({ dim, isFrozen: main.inert && !main.contains(hit) });
+
+        if (performance.now() - startedAt < 800) {
+          requestAnimationFrame(step);
+        }
+      };
+
+      step();
+    });
     await byId(page, "language-trigger").click();
     await settle(page);
+
+    const frames = await page.evaluate(() => window.handOver);
+
+    check(`${width}/${who} the page is frozen during the hand-over`, frames.length > 10 && frames.every(({ isFrozen }) => isFrozen));
+    check(
+      `${width}/${who} the page stays dark during the hand-over`,
+      frames.every(({ dim }) => Math.abs(dim - 1) < 0.01),
+      `${Math.min(...frames.map(({ dim }) => dim))} ${Math.max(...frames.map(({ dim }) => dim))}`
+    );
+    check(`${width}/${who} the side menu gives way to the language sheet`, (await byId(page, "sidebar").count()) === 0);
 
     const language = await box(page, "mobile-language-menu");
     const columns = await page
@@ -129,10 +169,7 @@ const checkWidth = async (width) => {
 
     await page.keyboard.press("Escape");
     await settle(page);
-    check(`${width}/${who} Escape closes only the language sheet`, (await byId(page, "sidebar").count()) === 1);
-    await byId(page, "sidebar-close-button").click();
-    await settle(page);
-    check(`${width}/${who} side menu closes`, (await byId(page, "sidebar").count()) === 0);
+    check(`${width}/${who} no menu is left after the language sheet`, (await page.locator("[role='dialog']").count()) === 0);
 
     if (who === "player") {
       await byId(page, "user-menu-button").click();
@@ -152,6 +189,7 @@ const checkWidth = async (width) => {
       check(`${width} a press outside closes the account menu`, (await byId(page, "user-menu-drawer").count()) === 0);
     }
 
+    check(`${width}/${who} the page is free again`, await page.evaluate(() => !document.querySelector("#main-layout").inert));
     check(`${width}/${who} no overflow after the menus`, await hasNoOverflow(page));
     await page.context().close();
   }
@@ -196,7 +234,7 @@ const checkInteractions = async () => {
 
   await settle(page);
   check("five quick presses leave the fun menu open", await byId(page, "fun-menu").isVisible());
-  await page.mouse.click(180, 70);
+  await page.mouse.click(180, 60);
   await settle(page);
   check("a press on the scrim closes the fun menu", (await byId(page, "fun-menu").count()) === 0);
 
@@ -219,13 +257,171 @@ const checkInteractions = async () => {
   await page.context().close();
 };
 
+const checkRows = async (width) => {
+  const page = await open({ width, who: "guest", query: "&rows=all" });
+
+  await byId(page, "fun-menu-coin").click();
+  await settle(page);
+
+  const menu = byId(page, "fun-menu");
+  const rows = await menu.evaluate((node) =>
+    [...node.querySelectorAll("[data-testid='fun-menu-row']")].map((row) => {
+      const { x, width: rowWidth } = row.getBoundingClientRect();
+
+      return {
+        center: x + rowWidth / 2,
+        width: rowWidth,
+        items: [...row.querySelectorAll("[data-testid^='fun-menu-entry-'], [data-testid^='fun-menu-card-']")].map((item) => {
+          const itemBox = item.getBoundingClientRect();
+
+          return { x: itemBox.x, right: itemBox.right, width: itemBox.width };
+        })
+      };
+    })
+  );
+
+  check(`${width} rows of every type`, rows.map(({ items }) => items.length).join() === "4,2,3,0,2,1,1", rows.map(({ items }) => items.length).join());
+  rows
+    .filter(({ items }) => items.length)
+    .forEach(({ items, center }, index) => {
+      check(`${width} row ${index} is centred`, near((items[0].x + items.at(-1).right) / 2, center));
+    });
+  check(`${width} icons are up to 120px`, near(rows[6].items[0].width, 120) && near(rows[4].items[0].width, 120));
+  check(`${width} one card keeps its width`, near(rows[5].items[0].width, rows[1].items[0].width));
+  const fit = await menu.evaluate((node) => {
+    const scroll = node.querySelector("[data-sheet-scroll]");
+    const { top, left, width: menuWidth } = node.getBoundingClientRect();
+    const row = scroll.querySelector("[data-testid='fun-menu-row']").getBoundingClientRect();
+
+    return {
+      top,
+      isScrollable: scroll.scrollHeight > scroll.clientHeight,
+      bar: scroll.offsetWidth - scroll.clientWidth,
+      sides: [row.left - left, left + menuWidth - row.right]
+    };
+  });
+
+  check(`${width} a tall menu stops 8px under the header`, near(fit.top, 56 + 8), `${fit.top}`);
+  check(`${width} a tall menu has a 3px scroll bar`, fit.isScrollable && fit.bar === 3, `${fit.bar}`);
+  check(`${width} the scroll bar keeps the side paddings equal`, near(...fit.sides), `${fit.sides}`);
+  check(`${width} dividers between rows of every type`, await hasDividers(page));
+  check(
+    `${width} labels of four types`,
+    await menu.evaluate((node) => new Set([...node.querySelectorAll("[data-testid='bage-label']")].map((label) => getComputedStyle(label).borderColor)).size === 4)
+  );
+  check(`${width} a guest has no notification badges`, (await menu.getByTestId("bage").count()) === 0);
+  check(`${width} the banner is not a button`, await menu.getByTestId("fun-menu-banner").evaluate(({ tagName }) => tagName === "DIV"));
+  check(
+    `${width} a long name on a card and on an icon runs as a ticker`,
+    await menu.evaluate((node) =>
+      ["fun-menu-card-random-game-of-the-day", "fun-menu-entry-weekly-tournaments"].some((id) =>
+        node.querySelector(`[data-testid='${id}'] [aria-hidden]`)
+      )
+    )
+  );
+  await menu.locator("[data-sheet-scroll]").screenshot({ path: `${SHOTS}/${width}-rows-top.png` });
+  await menu.locator("[data-sheet-scroll]").evaluate((node) => node.scrollTo(0, 9999));
+  await shot(page, `${width}-rows-bottom`);
+  await menu.getByTestId("fun-menu-entry-only-registered").click();
+  await page.waitForURL("**/signup");
+  check(`${width} a registered-only icon leads a guest to sign up`, true);
+  await page.context().close();
+
+  const player = await open({ width, query: "&rows=all" });
+
+  await byId(player, "fun-menu-coin").click();
+  await settle(player);
+  check(`${width} the VIP card names the status of this month`, (await byId(player, "fun-menu-level-card").innerText()).includes("Explorer"));
+  check(`${width} a player has notification badges`, (await byId(player, "fun-menu").getByTestId("bage").count()) === 4);
+  await player.locator("[data-sheet-scroll]:visible").evaluate((node) => node.scrollTo(0, 150));
+  await shot(player, `${width}-rows-player`);
+  await byId(player, "fun-menu-entry-only-registered").click();
+  await player.waitForURL("**/lootbox");
+  await player.context().close();
+};
+
+// The largest value that a transform reaches in the given time.
+const getPeak = (page, selector, key, time) =>
+  page.evaluate(
+    ([target, field, duration]) =>
+      new Promise((resolve) => {
+        const node = [...document.querySelectorAll(target)].find((item) => item.getClientRects().length);
+        const startedAt = performance.now();
+        let peak = 0;
+        const step = () => {
+          peak = Math.max(peak, Math.abs(new DOMMatrix(getComputedStyle(node).transform)[field]));
+
+          if (performance.now() - startedAt < duration) {
+            requestAnimationFrame(step);
+          } else {
+            resolve(peak);
+          }
+        };
+
+        step();
+      }),
+    [selector, key, time]
+  );
+
+const checkAttention = async () => {
+  const page = await open({ width: 360 });
+  const lift = "[data-coin='lift']";
+  const cover = "[data-testid='mobile-navigation-cover'] > span";
+
+  await page.waitForTimeout(5000);
+  check("the cover and the coin rest after the entry", (await getPeak(page, cover, "m13", 100)) < 0.01 && (await getPeak(page, lift, "f", 100)) < 0.01);
+
+  const hop = getPeak(page, lift, "f", 700);
+
+  await byId(page, "new-event").click();
+  check("the coin hops on a new event", (await hop) > 10);
+  await page.reload({ waitUntil: "commit" });
+  await byId(page, "fun-menu-coin").waitFor();
+
+  const [entryHop, turn] = await Promise.all([getPeak(page, lift, "f", 3000), getPeak(page, cover, "m13", 3000)]);
+
+  check("the coin hops when the visitor comes", entryHop > 10, `${entryHop}`);
+  check("the cover turns when the visitor comes", turn > 0.4, `${turn}`);
+  await page.waitForTimeout(2500);
+  await byId(page, "fun-menu-coin").click();
+
+  const angles = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const list = [];
+        const startedAt = performance.now();
+        const step = () => {
+          const menu = document.querySelector("[data-testid='fun-menu']");
+
+          list.push(parseFloat(menu ? getComputedStyle(menu).getPropertyValue("--fun-menu-border-turn") : "0"));
+
+          if (performance.now() - startedAt < 2000) {
+            requestAnimationFrame(step);
+          } else {
+            resolve(list);
+          }
+        };
+
+        step();
+      })
+  );
+
+  check("the border makes one lap", Math.max(...angles) > 340 && angles.at(-1) === 0, `${Math.max(...angles)} ${angles.at(-1)}`);
+  await page.context().close();
+
+  const still = await open({ width: 360, reducedMotion: "reduce" });
+
+  check("reduced motion: no hop and no turn", (await getPeak(still, lift, "f", 1800)) < 0.01 && (await getPeak(still, cover, "m13", 300)) < 0.01);
+  await still.context().close();
+};
+
 const run = async (tasks) => {
   const results = await Promise.allSettled(tasks);
 
   results.filter(({ reason }) => reason).forEach(({ reason }) => failures.push(String(reason).split("\n", 4).join(" ")));
 };
 
-await run([checkDesktop(), checkReducedMotion(), checkBuilder(), checkInteractions()]);
+await run([checkDesktop(), checkReducedMotion(), checkBuilder(), checkInteractions(), checkRows(360), checkRows(470), checkAttention()]);
 
 for (let index = 0; index < WIDTHS.length; index += 4) {
   await run(WIDTHS.slice(index, index + 4).map(checkWidth));

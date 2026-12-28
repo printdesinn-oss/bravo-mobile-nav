@@ -16,11 +16,11 @@ describe("maskEmail", () => {
 });
 
 describe("getReturningGuest", () => {
-  const user = JSON.stringify({ id: 1, email: "mister@example.com" });
+  const user = JSON.stringify({ id: 1, email: "mister@example.com", firstName: "Alex" });
 
   it("finds a visitor who was here before and is logged out", () => {
     mockCookies({ user });
-    expect(getReturningGuest()).toEqual({ email: "mister@example.com" });
+    expect(getReturningGuest()).toEqual({ email: "mister@example.com", firstName: "Alex" });
   });
 
   it("ignores new guests, logged-in users and a broken cookie", () => {

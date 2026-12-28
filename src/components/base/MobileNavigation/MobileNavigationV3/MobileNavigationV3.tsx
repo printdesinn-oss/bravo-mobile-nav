@@ -1,12 +1,10 @@
 "use client";
 
-import { MouseEvent, useCallback, useRef } from "react";
+import { MouseEvent, useCallback, useRef, useState } from "react";
 import clsx from "clsx";
 import CardActionModal from "@/components/base/CardActionModal";
 import FunMenu from "@/components/base/FunMenu";
-import FunMenuAction from "@/components/base/FunMenu/components/FunMenuAction";
 import { useSidebarVersion } from "@/components/base/Sidebar/hooks/useSidebarVersion";
-import ImageWithFallback from "@/components/common/ImageWithFallback";
 import { CardActionTypes, GlobalComponentKey } from "@/config/enums";
 import { useIsGlobalComponentVisible } from "@/config/hooks/useIsGlobalComponentVisible";
 import { useVisibilityCheck } from "@/config/hooks/useVisibilityCheck";
@@ -40,6 +38,7 @@ import { useGlobalConfig } from "@/providers/GlobalConfigProvider";
 import type { TMobileNavigationCover } from "@/types/mobile-navigation.types";
 import { toTestIdSlug } from "@/utils/toTestIdSlug";
 import FunMenuCoin from "./components/FunMenuCoin";
+import NavigationCover from "./components/NavigationCover";
 import NavigationTab from "./components/NavigationTab";
 import { useActivePill } from "./hooks/useActivePill";
 import styles from "./mobile-navigation-v3.module.scss";
@@ -60,6 +59,7 @@ const MobileNavigationV3 = () => {
   const dispatch = useAppDispatch();
   const barRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
+  const [newEventNumber, setNewEventNumber] = useState(0);
   const { trackEvent } = useTelemetry();
   const { isUserLoggedIn, isLoading } = useUserDetails();
   const { unopenedCount } = useCustomerInbox();
@@ -89,6 +89,8 @@ const MobileNavigationV3 = () => {
   const closeFunMenu = useCallback(() => {
     dispatch(setFunMenuOpen(false));
   }, [dispatch]);
+
+  const handleNewEvent = useCallback(() => setNewEventNumber((number) => number + 1), []);
 
   const {
     isModalVisible,
@@ -213,6 +215,7 @@ const MobileNavigationV3 = () => {
           isAuthorized={isAuthorized}
           isEditMode={isEditMode}
           onClose={closeFunMenu}
+          onNewEvent={handleNewEvent}
         />
       )}
       <nav
@@ -220,21 +223,10 @@ const MobileNavigationV3 = () => {
         data-testid="mobile-navigation"
       >
         {cover && !cover.isHidden && cover.image?.previewUrl && (
-          <FunMenuAction
-            className={styles["mobile-navigation__cover"]}
-            action={cover.actionTypeSettings}
-            label={cover.label}
+          <NavigationCover
+            cover={cover}
             onAction={handleCoverClick}
-            testId="mobile-navigation-cover"
-          >
-            <ImageWithFallback
-              src={cover.image.previewUrl}
-              srcset={cover.image.srcset}
-              alt=""
-              width={128}
-              height={128}
-            />
-          </FunMenuAction>
+          />
         )}
         <div
           ref={barRef}
@@ -255,6 +247,7 @@ const MobileNavigationV3 = () => {
           <FunMenuCoin
             config={funMenu}
             isOpen={isFunMenuOpen}
+            newEventNumber={newEventNumber}
             onClick={handleCoinClick}
           />
         )}

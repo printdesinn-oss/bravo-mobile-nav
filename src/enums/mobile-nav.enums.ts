@@ -23,7 +23,22 @@ export enum FunMenuCardTone {
   Green = "green"
 }
 
-export enum FunMenuOfferPosition {
-  Top = "top",
-  Bottom = "bottom"
+export enum FunMenuRowType {
+  Icons = "icons",
+  Cards = "cards",
+  Banner = "banner"
+}
+
+/** Where the number of the notification badge comes from. */
+export enum FunMenuNotificationSource {
+  None = "none",
+  Bonuses = "bonuses",
+  Inbox = "inbox"
+}
+
+export enum BageLabelType {
+  Type1 = "type-1",
+  Type2 = "type-2",
+  Type3 = "type-3",
+  Type4 = "type-4"
 }

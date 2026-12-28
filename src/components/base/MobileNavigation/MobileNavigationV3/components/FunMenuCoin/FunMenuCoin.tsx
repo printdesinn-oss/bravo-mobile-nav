@@ -8,13 +8,15 @@ import styles from "./fun-menu-coin.module.scss";
 type TFunMenuCoinProps = {
   config: TFunMenuConfig;
   isOpen: boolean;
+  /** Grows with every new event: the coin hops. */
+  newEventNumber: number;
   onClick: VoidFunction;
 };
 
 const EDGE_SLICES = [1, 2, 3, 4, 5];
 const COIN_SIZE = 144;
 
-const FunMenuCoin = ({ config, isOpen, onClick }: TFunMenuCoinProps) => {
+const FunMenuCoin = ({ config, isOpen, newEventNumber, onClick }: TFunMenuCoinProps) => {
   const { coinImage, coinOpenImage, openLabel, closeLabel } = config;
   const coinRef = useRef<HTMLButtonElement>(null);
   const motionRef = useRef<TCoinMotion | null>(null);
@@ -40,6 +42,12 @@ const FunMenuCoin = ({ config, isOpen, onClick }: TFunMenuCoinProps) => {
       motionRef.current?.flip(isOpen);
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    if (newEventNumber > 0) {
+      motionRef.current?.hop();
+    }
+  }, [newEventNumber]);
 
   return (
     <button

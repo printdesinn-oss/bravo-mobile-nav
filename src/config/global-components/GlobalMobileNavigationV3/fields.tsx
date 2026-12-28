@@ -1,26 +1,32 @@
 import type { ArrayField, Field, ObjectField, SelectField } from "@puckeditor/core";
-import { DEFAULT_VISIBILITY_LISTS } from "@/config/constants";
+import { MAX_CARDS, MAX_ICONS } from "@/components/base/FunMenu/helpers";
+import type { TPuckFieldDef } from "@/components/puck/ConditionalField/types";
 import { CardActionTypes, FieldTypes } from "@/config/enums";
-import { CARD_ACTION_TYPE_DEFAULTS, createCardActionTypeField } from "@/config/fields/card-action-type-field";
+import { createCardActionTypeField } from "@/config/fields/card-action-type-field";
+import { createConditionalField } from "@/config/fields/conditional-field";
 import { createImageSelectorField } from "@/config/fields/image-selector-field";
 import { createToggleField } from "@/config/fields/toggle-field";
 import { createTranslatableTextField } from "@/config/fields/translatable-text-field";
 import { createVisibilityListsField } from "@/config/fields/visibility-lists-field";
 import {
+  BageLabelType,
   FunMenuAudience,
   FunMenuCardTone,
-  FunMenuOfferPosition,
+  FunMenuNotificationSource,
+  FunMenuRowType,
   MobileNavigationVersion
 } from "@/enums/mobile-nav.enums";
 import type {
+  TFunMenuBanner,
+  TFunMenuCard,
   TFunMenuConfig,
-  TFunMenuEntry,
-  TFunMenuGameCard,
-  TFunMenuOffer,
-  TFunMenuSection,
+  TFunMenuIcon,
+  TFunMenuRow,
+  TFunMenuRowContent,
   TMobileNavigationCover,
   TMobileNavigationV3Settings
 } from "@/types/mobile-navigation.types";
+import { FUN_MENU_CARD_DEFAULTS, FUN_MENU_ICON_DEFAULTS, FUN_MENU_ROW_DEFAULTS } from "./defaults";
 
 const ALL_ACTIONS = [CardActionTypes.Link, CardActionTypes.Modal, CardActionTypes.RandomGames];
 
@@ -44,102 +50,110 @@ const createAudienceField = (): SelectField => ({
   ]
 });
 
-const entriesField: ArrayField<TFunMenuEntry[]> = {
+const createNodeFields = (nameLabel: string) => ({
+  lists: createVisibilityListsField(),
+  audience: createAudienceField(),
+  isForRegistered: createToggleField("Only for registered users: a guest goes to sign up"),
+  name: createTranslatableTextField({ label: nameLabel }),
+  // An empty link makes the item not clickable.
+  actionTypeSettings: createCardActionTypeField({
+    label: "⚙️ Press: an empty URL makes it not clickable",
+    actionTypes: ALL_ACTIONS
+  })
+});
+
+const createMarksFields = () => ({
+  labelText: createTranslatableTextField({ label: "Label: a short word, empty hides it" }),
+  labelType: {
+    type: FieldTypes.Select,
+    label: "Label type",
+    options: [
+      { label: "Type 1", value: BageLabelType.Type1 },
+      { label: "Type 2", value: BageLabelType.Type2 },
+      { label: "Type 3", value: BageLabelType.Type3 },
+      { label: "Type 4", value: BageLabelType.Type4 }
+    ]
+  } as SelectField,
+  notification: {
+    type: FieldTypes.Select,
+    label: "Notification badge",
+    options: [
+      { label: "No badge", value: FunMenuNotificationSource.None },
+      { label: "Bonuses to claim or activate", value: FunMenuNotificationSource.Bonuses },
+      { label: "Unread inbox messages", value: FunMenuNotificationSource.Inbox }
+    ]
+  } as SelectField
+});
+
+const iconsField: ArrayField<TFunMenuIcon[]> = {
   type: FieldTypes.Array,
-  label: "Entries",
+  label: `Icons (up to ${MAX_ICONS})`,
+  max: MAX_ICONS,
   arrayFields: {
-    lists: createVisibilityListsField(),
-    audience: createAudienceField(),
-    label: createTranslatableTextField({ label: "Label" }),
+    ...createNodeFields("Name"),
     icon: createImageSelectorField("Icon (square, 88px with a 12px bleed)"),
-    badge: createTranslatableTextField({
-      label: "Badge: a number or a short word"
-    }),
-    actionTypeSettings: createCardActionTypeField({ actionTypes: ALL_ACTIONS })
+    ...createMarksFields()
   },
-  defaultItemProps: {
-    lists: DEFAULT_VISIBILITY_LISTS,
-    audience: FunMenuAudience.All,
-    label: "",
-    icon: null,
-    badge: "",
-    actionTypeSettings: CARD_ACTION_TYPE_DEFAULTS
-  },
-  getItemSummary: ({ label }, index = 0) => label || `Entry ${index + 1}`
+  defaultItemProps: FUN_MENU_ICON_DEFAULTS,
+  getItemSummary: ({ name }, index = 0) => name || `Icon ${index + 1}`
 };
 
-const sectionsField: ArrayField<TFunMenuSection[]> = {
+const cardsField: ArrayField<TFunMenuCard[]> = {
   type: FieldTypes.Array,
-  label: "Rows of entries",
+  label: `Cards (up to ${MAX_CARDS})`,
+  max: MAX_CARDS,
   arrayFields: {
-    title: createTranslatableTextField({
-      label: "Name (read by screen readers)"
-    }),
-    audience: createAudienceField(),
-    items: entriesField
-  },
-  defaultItemProps: { title: "", audience: FunMenuAudience.All, items: [] },
-  getItemSummary: ({ title }, index = 0) => title || `Row ${index + 1}`
-};
-
-const gameCardsField: ArrayField<TFunMenuGameCard[]> = {
-  type: FieldTypes.Array,
-  label: "Game cards",
-  arrayFields: {
-    lists: createVisibilityListsField(),
-    audience: createAudienceField(),
-    title: createTranslatableTextField({ label: "Title" }),
-    image: createImageSelectorField("Image"),
+    ...createNodeFields("Name"),
+    image: createImageSelectorField("Background image"),
     tone: {
       type: FieldTypes.Select,
-      label: "Colour",
+      label: "Background colour",
       options: [
         { label: "Blue", value: FunMenuCardTone.Blue },
         { label: "Green", value: FunMenuCardTone.Green }
       ]
     },
-    actionTypeSettings: createCardActionTypeField({ actionTypes: ALL_ACTIONS })
+    ...createMarksFields()
   },
-  defaultItemProps: {
-    lists: DEFAULT_VISIBILITY_LISTS,
-    audience: FunMenuAudience.All,
-    title: "",
-    image: null,
-    tone: FunMenuCardTone.Blue,
-    actionTypeSettings: CARD_ACTION_TYPE_DEFAULTS
-  },
-  getItemSummary: ({ title }, index = 0) => title || `Card ${index + 1}`
+  defaultItemProps: FUN_MENU_CARD_DEFAULTS,
+  getItemSummary: ({ name }, index = 0) => name || `Card ${index + 1}`
 };
 
-const offersField: ArrayField<TFunMenuOffer[]> = {
+const bannerField: ObjectField<TFunMenuBanner> = {
+  type: FieldTypes.Object,
+  label: "Banner",
+  objectFields: {
+    ...createNodeFields("Name (read by screen readers)"),
+    image: createImageSelectorField("Image")
+  }
+};
+
+const rowsField: ArrayField<TFunMenuRow[]> = {
   type: FieldTypes.Array,
-  label: "Banners",
+  label: "Rows: drag to change the order",
   arrayFields: {
-    lists: createVisibilityListsField(),
-    audience: createAudienceField(),
-    position: {
-      type: FieldTypes.Select,
-      label: "Position",
-      options: [
-        { label: "Top", value: FunMenuOfferPosition.Top },
-        { label: "Bottom", value: FunMenuOfferPosition.Bottom }
-      ]
-    },
-    altText: createTranslatableTextField({
-      label: "Name (read by screen readers)"
-    }),
-    image: createImageSelectorField("Image"),
-    actionTypeSettings: createCardActionTypeField({ actionTypes: ALL_ACTIONS })
+    title: createTranslatableTextField({ label: "Name (read by screen readers)" }),
+    content: createConditionalField<TFunMenuRowContent>("Row", {
+      discriminatorKey: "type",
+      defaultValue: FunMenuRowType.Icons,
+      discriminatorField: {
+        type: FieldTypes.Radio,
+        label: "Row type",
+        options: [
+          { label: "1: icons", value: FunMenuRowType.Icons },
+          { label: "2: cards", value: FunMenuRowType.Cards },
+          { label: "3: banner", value: FunMenuRowType.Banner }
+        ]
+      },
+      variants: {
+        [FunMenuRowType.Icons]: { fields: { icons: iconsField as unknown as TPuckFieldDef } },
+        [FunMenuRowType.Cards]: { fields: { cards: cardsField as unknown as TPuckFieldDef } },
+        [FunMenuRowType.Banner]: { fields: { banner: bannerField as unknown as TPuckFieldDef } }
+      }
+    })
   },
-  defaultItemProps: {
-    lists: DEFAULT_VISIBILITY_LISTS,
-    audience: FunMenuAudience.All,
-    position: FunMenuOfferPosition.Top,
-    altText: "",
-    image: null,
-    actionTypeSettings: CARD_ACTION_TYPE_DEFAULTS
-  },
-  getItemSummary: ({ altText }, index = 0) => altText || `Banner ${index + 1}`
+  defaultItemProps: FUN_MENU_ROW_DEFAULTS,
+  getItemSummary: ({ title, content }, index = 0) => `${title || `Row ${index + 1}`} (${content?.type})`
 };
 
 const funMenuField: ObjectField<TFunMenuConfig> = {
@@ -165,15 +179,14 @@ const funMenuField: ObjectField<TFunMenuConfig> = {
         buttonUrl: createUrlField("Button URL")
       }
     },
-    sections: sectionsField,
-    gameCards: gameCardsField,
-    offers: offersField,
+    rows: rowsField,
     notice: {
       type: FieldTypes.Object,
       label: "Notice for a guest with an account",
       objectFields: {
         isHidden: createToggleField("Hide"),
-        title: createTranslatableTextField({ label: "Title" }),
+        title: createTranslatableTextField({ label: "Title when the name is unknown" }),
+        titleWithName: createTranslatableTextField({ label: "Title with the name: use {name}" }),
         text: createTranslatableTextField({
           label: "Text when the email is unknown"
         }),

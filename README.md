@@ -8,7 +8,7 @@ Built against `a4c-frontend` main at `f512bb9` (v1.331.0).
 | --- | --- |
 | `src/` | New files only, at the same paths as in `a4c-frontend` |
 | `public/mobile-nav/` | Default images: coin, icons, banners, cover |
-| `integration/a4c-frontend.patch` | Small edits to 14 existing files |
+| `integration/a4c-frontend.patch` | Small edits to 15 existing files |
 | `docs/HANDOFF.md` | How to move it to the site, builder fields, backend wiring, open points |
 | `preview/`, `app/`, `public/preview/` | Local stand with stubs. **Do not copy to the site** |
 
@@ -31,7 +31,7 @@ yarn install
 yarn dev
 ```
 
-Open `http://localhost:3000/?who=player`. Options: `who=guest|returning|player`, `open=1` (Fun menu is open), `edit=1` (builder mode).
+Open `http://localhost:3000/?who=player`. Options: `who=guest|returning|player`, `open=1` (Fun menu is open), `rows=all` (rows of every type), `edit=1` (builder mode).
 
 On a computer, open `/view.html`: it shows the stand at a chosen width.
 

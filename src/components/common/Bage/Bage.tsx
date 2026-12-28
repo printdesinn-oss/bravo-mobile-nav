@@ -1,30 +1,29 @@
 import clsx from "clsx";
+import { BageLabelType } from "@/enums/mobile-nav.enums";
 import styles from "./bage.module.scss";
 
 type TBageProps = {
   value?: string | number | null;
+  labelType?: BageLabelType;
   className?: string;
 };
 
 const MAX_COUNT = 9;
 
-/** A number becomes a round counter ("9+" above nine), any other text becomes a label such as "New". */
-const Bage = ({ value, className }: TBageProps) => {
+/** A round counter ("9+" above nine). With `labelType` it is a text label such as "New". */
+const Bage = ({ value, labelType, className }: TBageProps) => {
   const text = String(value ?? "").trim();
-  const count = Number(text);
 
-  if (!text || count === 0) {
+  if (!text || (!labelType && Number(text) === 0)) {
     return null;
   }
 
-  const isCounter = /^\d+\+?$/.test(text);
-
   return (
     <span
-      className={clsx(styles.bage, !isCounter && styles["bage--label"], className)}
-      data-testid="bage"
+      className={clsx(styles.bage, labelType && [styles["bage--label"], styles[`bage--label-${labelType}`]], className)}
+      data-testid={labelType ? "bage-label" : "bage"}
     >
-      {count > MAX_COUNT ? `${MAX_COUNT}+` : text}
+      {!labelType && Number(text) > MAX_COUNT ? `${MAX_COUNT}+` : text}
     </span>
   );
 };

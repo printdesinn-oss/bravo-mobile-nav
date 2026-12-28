@@ -36,7 +36,7 @@ The server does not know the screen width. Both the mobile and the desktop tree 
 | Header | `base/Header/HeaderV3` | V2 settings, balance, deposit button, avatar, sign up button |
 | Side menu | `base/Sidebar/SidebarV3` | V2 settings, visibility rules, search, categories |
 | Bottom menu | `base/MobileNavigation/MobileNavigationV3` | `navigationItems`, visibility lists, login URL, inbox counter |
-| Fun menu | `base/FunMenu` | Card actions, modal, random game, chat, inbox, VIP status |
+| Fun menu | `base/FunMenu` | Card actions, modal, random game, chat, inbox, VIP progress, bonuses |
 | Language | `base/MobileLanguageMenu` | `useLanguage`, `isLanguageMenuOpen` in the store |
 | Account | `base/MobileUserMenu` | V2 account menu settings, logout confirmation, `isUserMenuOpen` |
 | Sheet and drawer base | `common/MobileSheet` | Focus trap |
@@ -49,11 +49,26 @@ The server does not know the screen width. Both the mobile and the desktop tree 
 - **Fun menu**
   - Hide, open in the builder, show as a guest with an account.
   - Title, description, coin labels, coin images (front and back).
-  - VIP level card: hide, label, button text and URL. Level, progress and icon come from the player's VIP status and the Header V2 status block.
-  - Rows of entries: audience, and for each entry a label, icon, badge, visibility lists and action.
-  - Game cards: title, image, colour (blue or green), action.
-  - Banners: image, name, position (top or bottom), action.
-  - Notice for a guest with an account, and the sign up button for a new guest.
+  - VIP level card: hide, label, button text and URL.
+  - **Rows**, in any order. A divider separates all blocks. Each row has one type:
+
+    | Type | Content | Layout |
+    | --- | --- | --- |
+    | 1: icons | up to 4 | Fill the row, 120px wide at most, centred |
+    | 2: cards | up to 2 | Half of the row each; one card keeps that width and is centred |
+    | 3: banner | 1 | Full width. 120px high as the first block, 96px elsewhere |
+
+  - Every icon, card and banner has: visibility lists, audience, "only for registered users", name, action. An empty URL makes the item not clickable.
+  - Icons and cards also have a label (text and type 1 to 4, type 3 by default) and a notification badge. A name that does not fit runs as a ticker.
+  - Notice for a guest with an account (title with `{name}`, text with `{email}`), and the sign up button for a new guest.
+
+"Only for registered users": the item stays visible, but a guest who presses it goes to the sign up URL.
+
+The limits apply after the audience filter. To show different icons to guests and players, make two rows.
+
+**Notification badge.** It shows a count from a real source and is hidden at zero. Sources now: bonuses to claim or activate (`useBonusPackages`), unread inbox messages (`useCustomerInbox`). A new source needs one more value in `FunMenuNotificationSource` and a case in `NotificationCount.tsx`. When the count of a source grows, the coin hops, also with the menu closed.
+
+**VIP card.** The text is the status of this month (`currentLevel`). The icon and the ring belong to the status already reached (`predictedLevel`): the ring shows the way from it to the next one. Icons come from the Header V2 status block.
 
 Audience values: everyone, logged in, logged out (all), new guest, guest with an account. A guest has an account when there is no token but the user cookie of a previous session exists. The email is masked before it is shown.
 
@@ -71,6 +86,7 @@ A saved bottom menu has no Version 3 settings. `resolveData` fills in the defaul
 | `MobileNavigation.tsx`, its config and `types.ts` | Version switch and new fields |
 | `modalsSlice.ts`, `selectors.ts` | `isFunMenuOpen`, `setFunMenuOpen`, `selectIsFunMenuOpen` |
 | `telemetry/enums.ts` | The events below |
+| `useUserDetails.ts` | Adds `firstName` to the `user` cookie, so a logged-out player can be greeted by name. The cookie already holds the email. Without this edit the title has no name |
 
 ## Telemetry
 
@@ -78,7 +94,7 @@ New: `fun_menu_open`, `fun_menu_close`, `fun_menu_item_click`, `fun_menu_popup_o
 
 ## Tokens
 
-`src/app/mobile-nav-tokens.css` holds the new tokens from Figma: `--fun-menu-*`, `--nav-bottom-menu-*`, `--vip-progress-ring-*`, `--bage-label-*`, and the sizes. They are in `@layer mobile-nav-tokens`, so values from the site theme win. All other colours use existing site tokens. When the theme gets the new variables, remove the colours from this file.
+`src/app/mobile-nav-tokens.css` holds the new tokens from Figma: `--fun-menu-*`, `--nav-bottom-menu-*`, `--vip-progress-ring-*`, `--label-type-1..4-*`, and the sizes. They are in `@layer mobile-nav-tokens`, so values from the site theme win. All other colours use existing site tokens. When the theme gets the new variables, remove the colours from this file.
 
 ## Motion
 
@@ -86,6 +102,10 @@ Motion comes from the prototype: https://bravo-nav-prototype-production.up.railw
 
 - Coin flip: `FunMenuCoin/coinMotion.ts`. Fun menu entrance: `FunMenu/hubMotion.ts`. Both use GSAP, already in the site.
 - Sheets and drawers: `MobileSheet/slideMotion.ts`, with a drag to close in `useSheetDrag.ts`.
+- When a visitor comes, the cover on the left swings with a sheen (again every 5 minutes, `NavigationCover/coverMotion.ts`) and the coin hops.
+- When the Fun menu opens, the gold of its border makes one lap: CSS, through `@property`. Safari before 16.4 shows the border with no lap.
+- The language sheet replaces the side menu. `MobileSheet/pageLock.ts` keeps `#main-layout` inert, and `scrimMotion.ts` keeps the page dark, with no gap between the two.
+- The Fun menu stops 8px under the header. When its content does not fit, a 3px scroll bar appears on the right (`--scroll-bar-track`). iOS shows its own thin bar while the finger scrolls: Safari does not let a site style it.
 - With "reduce motion" on, menus open without movement.
 - Do not add a CSS `transition` on `transform` to an element with `data-motion`: GSAP moves it, and the two conflict.
 
@@ -96,9 +116,10 @@ The site supports Chrome 80 and Safari 13.1. Some features used here are newer: 
 ## Open points
 
 1. **Entries without a page.** Wheel, Challenge, Missions, Tournaments, Lootbox, Advent, Shop, the Lootbox card and the game cover have an empty link by default. They are visible but not pressable. Set the links or remove the entries **before** V3 goes live.
-2. **Badges** in the Fun menu are typed by an editor. The number of bonuses does not come from the backend yet.
+2. **Notification events.** There are counts for bonuses and inbox only. Wheel, challenge, missions, lootbox, advent and tournaments need a count from the backend. Bonuses are read on page load and when the site refetches them: a live update needs a push event.
 3. **Default texts** are in English. Translate them in the builder.
-4. The exact behaviour of each block in the builder is still to be confirmed with design.
+4. **Guests by link.** Design wants banners for guests who came by a certain link. The visibility lists of the site filter guests by country only: tags work for logged-in players. This needs a new rule in the lists, for example by the `ref` cookie.
+5. **A returning guest and "only for registered users".** The item leads to sign up, as the specification says. For a guest with an account, login may fit better.
 
 ## Check after the move
 
@@ -107,6 +128,7 @@ The site supports Chrome 80 and Safari 13.1. Some features used here are newer: 
 - [ ] 768px and wider look the same as before.
 - [ ] Balance, deposit, avatar and inbox counter show real data.
 - [ ] Language change, logout, login and sign up work.
-- [ ] The VIP card shows the real level and progress.
+- [ ] The VIP card shows the status of this month, and the icon and the ring of the reached one.
+- [ ] The builder adds, moves and saves rows of all three types, and copies them to other languages.
 - [ ] Chat, inbox, cookie banner and deposit drawer are not covered by the new menus.
 - [ ] iPhone Safari: the bottom menu and sheets respect the home indicator.

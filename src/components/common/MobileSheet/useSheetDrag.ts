@@ -103,7 +103,8 @@ export const useSheetDrag = ({ panelRef, scrimRef, side, isEnabled, onDragStart,
         gsap.set(panel.querySelectorAll(MOTION_TARGETS_SELECTOR), {
           clearProps: "transform,opacity"
         });
-        gsap.set(panel, { scale: 1, opacity: 1 });
+        // A drag can start while the sheet still opens: it must not keep a part of that way.
+        gsap.set(panel, { x: 0, y: 0, scale: 1, opacity: 1 });
 
         return;
       }

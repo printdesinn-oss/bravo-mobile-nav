@@ -19,6 +19,12 @@ export enum QueryParams {
   Open = "open"
 }
 
+export enum BonusPackageStatuses {
+  Wagering = "wagering",
+  NeedsActivation = "needs_activation",
+  ClaimAvailable = "claim_available"
+}
+
 export enum OpenAction {
   Chat = "chat",
   Inbox = "inbox"

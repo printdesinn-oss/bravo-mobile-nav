@@ -4,19 +4,23 @@ import { spring } from "@/utils/spring";
 
 const OUT = "power4.out";
 const LOOP_RESTART_DELAY = 0.45;
+const ENTRY_HOP_DELAY = 0.9;
 
 export type TCoinMotion = {
   flip: (isOpen: boolean) => void;
+  hop: VoidFunction;
   destroy: VoidFunction;
 };
 
-/** Idle swing with a sheen and a star, and a jump with a flip when the hub opens or closes. */
+/** Idle swing with a sheen and a star, a hop that asks for attention, and a jump with a flip when the hub opens or closes. */
 export const createCoinMotion = (coin: HTMLElement, isInitiallyOpen: boolean): TCoinMotion => {
   const find = (part: string) => coin.querySelector(`[data-coin="${part}"]`);
   const [lift, turn, flipper, sheen, star, shadow] = ["lift", "turn", "flip", "sheen", "star", "shadow"].map(find);
   const isStatic = isReducedMotion();
   let loop: gsap.core.Timeline | null = null;
   let restart: gsap.core.Tween | null = null;
+  let hopping: gsap.core.Timeline | null = null;
+  let isHubOpen = isInitiallyOpen;
 
   const startLoop = () => {
     if (isStatic) {
@@ -60,8 +64,28 @@ export const createCoinMotion = (coin: HTMLElement, isInitiallyOpen: boolean): T
     restart?.kill();
   };
 
+  const hop = (delay = 0) => {
+    // totalProgress also covers a hop that still waits for its delay.
+    if (isStatic || isHubOpen || (hopping && hopping.totalProgress() < 1)) {
+      return;
+    }
+
+    hopping = gsap
+      .timeline({ delay })
+      .to(lift, { scaleX: 1.06, scaleY: 0.92, duration: 0.1, ease: "sine.out" })
+      .to(lift, { y: -16, scaleX: 0.97, scaleY: 1.05, duration: 0.2, ease: "power2.out" })
+      .to(shadow, { scale: 0.75, opacity: 0.5, duration: 0.2, ease: "power2.out" }, "<")
+      .to(lift, { y: 0, scaleX: 1.05, scaleY: 0.94, duration: 0.18, ease: "power2.in" })
+      .to(shadow, { scale: 1, opacity: 1, duration: 0.18, ease: "power2.in" }, "<")
+      .to(lift, { y: -6, scaleX: 1, scaleY: 1, duration: 0.14, ease: "power2.out" })
+      .to(lift, { y: 0, duration: 0.14, ease: "power2.in" });
+  };
+
   const flip = (isOpen: boolean) => {
+    isHubOpen = isOpen;
     stopLoop();
+    hopping?.kill();
+    hopping = null;
 
     if (isStatic) {
       gsap.set(flipper, { rotationY: isOpen ? 180 : 0 });
@@ -117,12 +141,15 @@ export const createCoinMotion = (coin: HTMLElement, isInitiallyOpen: boolean): T
     gsap.set(flipper, { rotationY: 180 });
   } else {
     startLoop();
+    hop(ENTRY_HOP_DELAY);
   }
 
   return {
     flip,
+    hop: () => hop(),
     destroy: () => {
       stopLoop();
+      hopping?.kill();
       gsap.killTweensOf([lift, turn, flipper, sheen, star, shadow]);
     }
   };

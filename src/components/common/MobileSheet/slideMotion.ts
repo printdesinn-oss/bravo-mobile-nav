@@ -35,14 +35,13 @@ const STEP_MOTION = {
 };
 
 export const slideMotion: TSheetMotion = {
-  enter: ({ panel, scrim, side, isReopening }) => {
+  enter: ({ panel, side, isReopening }) => {
     const { property, direction, size } = getSheetAxis(panel, side);
     const { offset, ...stepTiming } = STEP_MOTION[side];
     const isVertical = property === "y";
     const from = isReopening ? gsap.getProperty(panel, property) : direction * (size + SHADOW_GAP);
     const find = (name: string) => panel.querySelectorAll(`[data-motion="${name}"]`);
 
-    gsap.to(scrim, { opacity: 1, duration: 0.2, ease: "none" });
     gsap.fromTo(
       panel,
       { [property]: from },
@@ -89,14 +88,13 @@ export const slideMotion: TSheetMotion = {
       );
     }
   },
-  exit: ({ panel, scrim, side, velocity, onComplete }) => {
+  exit: ({ panel, side, velocity, onComplete }) => {
     const { property, direction, size } = getSheetAxis(panel, side);
     const target = size + SHADOW_GAP;
     const position = Number(gsap.getProperty(panel, property)) * direction;
     const distance = Math.max(target - position, 1);
     const response = property === "y" ? 0.32 : 0.3;
 
-    gsap.to(scrim, { opacity: 0, duration: 0.2, ease: "none" });
     gsap.to(panel, {
       [property]: direction * target,
       ...spring({
@@ -110,11 +108,11 @@ export const slideMotion: TSheetMotion = {
 };
 
 export const reducedMotion: TSheetMotion = {
-  enter: ({ panel, scrim }) => {
-    gsap.fromTo([scrim, panel], { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" });
+  enter: ({ panel }) => {
+    gsap.fromTo(panel, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" });
   },
-  exit: ({ panel, scrim, onComplete }) => {
-    gsap.to([scrim, panel], {
+  exit: ({ panel, onComplete }) => {
+    gsap.to(panel, {
       opacity: 0,
       duration: 0.15,
       ease: "none",

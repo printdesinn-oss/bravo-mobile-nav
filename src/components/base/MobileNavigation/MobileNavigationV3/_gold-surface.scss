@@ -1,0 +1,23 @@
+@mixin gold-surface($width) {
+  border: $width solid transparent;
+  background:
+    linear-gradient(
+        180deg,
+        var(--nav-bottom-menu-background-shade-edge) 8%,
+        var(--nav-bottom-menu-background-shade-center) 50%,
+        var(--nav-bottom-menu-background-shade-edge) 92%
+      )
+      padding-box,
+    linear-gradient(var(--nav-bottom-menu-background), var(--nav-bottom-menu-background)) padding-box,
+    linear-gradient(
+        90deg,
+        var(--nav-bottom-menu-border-edge),
+        var(--nav-bottom-menu-border-side) 30%,
+        var(--nav-bottom-menu-border-gold) 42%,
+        var(--nav-bottom-menu-border-gold-highlight) 50%,
+        var(--nav-bottom-menu-border-gold) 58%,
+        var(--nav-bottom-menu-border-side) 70%,
+        var(--nav-bottom-menu-border-edge)
+      )
+      border-box;
+}

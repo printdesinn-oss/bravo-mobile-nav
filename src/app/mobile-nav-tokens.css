@@ -23,7 +23,6 @@
     --fun-menu-level-card-background-glow-blue-end: #02d1fc00;
     --fun-menu-level-card-background-glow-green-start: #009750;
     --fun-menu-level-card-background-glow-green-end: #00975000;
-    --fun-menu-level-card-border: #004057;
     --fun-menu-level-card-ring-track: #ffffff12;
     --fun-menu-level-card-emblem-shadow-color: #000a0e8c;
     --fun-menu-game-card-blue-background-sheen-start: #74fdff1a;
@@ -84,8 +83,18 @@
     --bage-shadow-inner: #ffffff99;
     --bage-shadow-glow: #ffc2338c;
 
-    --bage-label-background: #4587f2b2;
-    --bage-label-border: #4587f2;
+    --label-type-1-background: #ff4800;
+    --label-type-1-border: #ff4800;
+    --label-type-1-shadow: #ff4800;
+    --label-type-2-background: #00b546;
+    --label-type-2-border: #00b546;
+    --label-type-2-shadow: #00b546;
+    --label-type-3-background: #4587f2;
+    --label-type-3-border: #4587f2;
+    --label-type-3-shadow: #4587f2;
+    --label-type-4-background: #00d7ac;
+    --label-type-4-border: #00d7ac;
+    --label-type-4-shadow: #00d7ac;
 
     /* Not Figma variables yet: values taken from the V3 frames. */
     --mobile-overlay: rgba(0, 11, 15, 0.5);
@@ -120,4 +129,11 @@
   body:has([data-mobile-navigation-v3]) .woot-widget-bubble {
     bottom: calc(var(--mobile-navigation-height) + 8px);
   }
+}
+
+/* A typed angle, so CSS can animate it. An old browser shows the border with no lap. */
+@property --fun-menu-border-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
 }

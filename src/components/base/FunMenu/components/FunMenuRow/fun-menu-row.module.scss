@@ -1,0 +1,187 @@
+.row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+
+  &__entry {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: 120px;
+    height: 90px;
+    color: var(--text-body-secondary);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  // Not on the icon box: GSAP moves it, and a CSS transition there breaks the entrance.
+  button:active &__icon img {
+    transform: scale(0.94);
+    transition: transform 0.1s ease-out;
+  }
+
+  &__icon {
+    position: relative;
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+
+    img {
+      width: 88px;
+      max-width: none;
+      height: 88px;
+      margin: -12px;
+      transition: transform 0.16s ease-out;
+    }
+  }
+
+  &__notification {
+    flex-shrink: 0;
+  }
+
+  &__icon &__notification {
+    position: absolute;
+    top: 0;
+    right: 0;
+
+    // A label takes the right corner: both stay readable.
+    &--beside-label {
+      right: auto;
+      left: 0;
+    }
+  }
+
+  &__label {
+    display: flex;
+    max-width: 100%;
+  }
+
+  // As in the design: the label starts over the right part of the icon and stays inside the entry.
+  &__entry > &__label {
+    position: absolute;
+    top: 0;
+    right: max(0px, calc(50% - 51px));
+  }
+
+  &__card {
+    position: relative;
+    flex: 0 0 calc(50% - 4px);
+    height: 80px;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    text-align: left;
+
+    &--blue {
+      background:
+        linear-gradient(
+            180deg,
+            var(--fun-menu-game-card-blue-background-sheen-start),
+            var(--fun-menu-game-card-blue-background-sheen-end)
+          )
+          padding-box,
+        radial-gradient(
+            80% 100% at 100% 100%,
+            var(--fun-menu-game-card-blue-background-glow-start),
+            var(--fun-menu-game-card-blue-background-glow-end)
+          )
+          padding-box,
+        linear-gradient(var(--modal-background), var(--modal-background)) padding-box,
+        linear-gradient(
+            180deg,
+            var(--fun-menu-game-card-blue-border-top),
+            var(--fun-menu-game-card-blue-border-middle),
+            var(--fun-menu-game-card-blue-border-bottom)
+          )
+          border-box;
+    }
+
+    &--green {
+      background:
+        linear-gradient(
+            180deg,
+            var(--fun-menu-game-card-green-background-sheen-start),
+            var(--fun-menu-game-card-green-background-sheen-end)
+          )
+          padding-box,
+        radial-gradient(
+            80% 100% at 100% 100%,
+            var(--fun-menu-game-card-green-background-glow-start),
+            var(--fun-menu-game-card-green-background-glow-end)
+          )
+          padding-box,
+        linear-gradient(var(--modal-background), var(--modal-background)) padding-box,
+        linear-gradient(
+            180deg,
+            var(--fun-menu-game-card-green-border-top),
+            var(--fun-menu-game-card-green-border-middle),
+            var(--fun-menu-game-card-green-border-bottom)
+          )
+          border-box;
+    }
+  }
+
+  &__card-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+  }
+
+  &__card-head {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    left: 11px;
+    display: flex;
+    gap: 4px;
+  }
+
+  &__card-name {
+    flex: 1;
+    min-width: 0;
+    padding-top: 8px;
+    color: var(--text-heading-main);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 18px;
+  }
+
+  &__card-head &__label {
+    max-width: 60%;
+  }
+
+  &__banner {
+    display: block;
+    flex: 1;
+    aspect-ratio: 320 / 96;
+    overflow: hidden;
+    border-radius: 10px;
+
+    &--first {
+      aspect-ratio: 320 / 120;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__card,
+  &__banner {
+    transition: transform 0.16s ease-out;
+  }
+
+  button#{&}__card:active,
+  button#{&}__banner:active {
+    transform: scale(0.98);
+  }
+}

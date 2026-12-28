@@ -356,3 +356,16 @@ index af8e116..e90b0f6 100644
  }
  
  export enum ReferralPageSource {
+diff --git a/src/hooks/useUserDetails.ts b/src/hooks/useUserDetails.ts
+--- a/src/hooks/useUserDetails.ts
++++ b/src/hooks/useUserDetails.ts
+@@ -51,7 +51,8 @@ export const useUserDetails = () => {
+         id: data?.id,
+         currency: data?.currency,
+         email: data?.email,
+-        country: data?.country
++        country: data?.country,
++        firstName: data?.firstName
+       };
+ 
+       setCookie(CookieName.User, userInfo, DEFAULT_COOKIE_OPTIONS_WITH_EXPIRATION);

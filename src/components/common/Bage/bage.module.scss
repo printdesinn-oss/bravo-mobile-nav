@@ -18,14 +18,38 @@
   white-space: nowrap;
 
   &--label {
-    height: auto;
+    position: relative;
+    display: block;
+    max-width: 100%;
+    height: 20px;
     padding: 2px 6px;
-    border: 1px solid var(--bage-label-border);
-    background: var(--bage-label-background);
-    box-shadow: 0 0 6px var(--bage-label-border);
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid var(--label-border);
+    background: none;
+    box-shadow: 0 0 4px var(--label-shadow);
     color: var(--text-heading-main);
     font-size: 10px;
     font-weight: 500;
-    line-height: 12px;
+    line-height: 14px;
+    text-overflow: ellipsis;
+
+    // The fill has 70% opacity in the design, the text and the border do not.
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.7;
+      background: var(--label-background);
+    }
+  }
+
+  @each $type in 1, 2, 3, 4 {
+    &--label-type-#{$type} {
+      --label-background: var(--label-type-#{$type}-background);
+      --label-border: var(--label-type-#{$type}-border);
+      --label-shadow: var(--label-type-#{$type}-shadow);
+    }
   }
 }

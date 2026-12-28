@@ -1,40 +1,44 @@
 import { CSSProperties, MouseEvent, useId } from "react";
-import { useHeaderVipStatus } from "@/components/base/Header/HeaderV2/components/HeaderStatusBlock/hooks/useHeaderVipStatus";
 import Button from "@/components/common/Button";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
 import type { TStatusBlockLevelIcons } from "@/config/global-components/types";
 import { ButtonHierarchy, ButtonRenderAs, ButtonSize, ButtonTone } from "@/enums";
+import { useVipProgress } from "@/hooks/useVipProgress";
 import { useGlobalConfig } from "@/providers/GlobalConfigProvider";
 import type { TFunMenuLevelCard } from "@/types/mobile-navigation.types";
 import styles from "./fun-menu-level-card.module.scss";
+import { getVipStatus, TVipStatus } from "./helpers";
 
 type TFunMenuLevelCardProps = {
   settings: TFunMenuLevelCard;
   isEditMode: boolean;
+  className?: string;
   onAction: (event: MouseEvent<HTMLElement>) => void;
 };
 
 const FIRST_RING_LEVEL = 2;
 const LAST_LEVEL = 6;
-const PREVIEW_STATUS = {
-  levelName: "VIP 1",
-  levelNumber: 1,
-  progressPercent: 66
+// The same as in the header: both read one cached request.
+const STALE_TIME = 5 * 60 * 1000;
+const PREVIEW_STATUS: TVipStatus = {
+  currentName: "VIP 1",
+  reachedLevel: 2,
+  progress: 66
 };
 
-const FunMenuLevelCard = ({ settings, isEditMode, onAction }: TFunMenuLevelCardProps) => {
+const FunMenuLevelCard = ({ settings, isEditMode, className, onAction }: TFunMenuLevelCardProps) => {
   const gradientId = useId();
   const { header } = useGlobalConfig();
-  const { status: playerStatus } = useHeaderVipStatus(!isEditMode);
-  const status = isEditMode ? PREVIEW_STATUS : playerStatus;
+  const { vipProgress } = useVipProgress({ enabled: !isEditMode, staleTime: STALE_TIME });
+  const status = isEditMode ? PREVIEW_STATUS : getVipStatus(vipProgress);
 
   if (!status) {
     return null;
   }
 
-  const level = status.levelNumber ?? 1;
+  const { progress } = status;
+  const level = status.reachedLevel ?? 1;
   const levelIcon = header?.HeaderV2?.statusBlockSettings?.levelIcons?.[`vip${level}` as keyof TStatusBlockLevelIcons];
-  const progress = Math.min(100, Math.max(0, status.progressPercent));
   // The ring leads to the next level, so it takes the colour of that level.
   const ringLevel = Math.min(LAST_LEVEL, Math.max(FIRST_RING_LEVEL, level + 1));
   const ringStyles = {
@@ -45,85 +49,89 @@ const FunMenuLevelCard = ({ settings, isEditMode, onAction }: TFunMenuLevelCardP
 
   return (
     <div
-      className={styles["level-card"]}
+      className={className}
       data-motion="step"
-      data-testid="fun-menu-level-card"
     >
-      <div className={styles["level-card__emblem"]}>
-        <svg
-          viewBox="0 0 88 88"
-          className={styles["level-card__ring"]}
-          style={ringStyles}
-          data-motion="ring"
-          data-progress={progress}
-          role="progressbar"
-          aria-label={settings.label}
-          aria-valuenow={Math.round(progress)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <defs>
-            <linearGradient
-              id={gradientId}
-              x1="0.3"
-              y1="-0.7"
-              x2="0.7"
-              y2="0.45"
-            >
-              <stop
-                offset="0"
-                stopColor="var(--vip-progress-ring-start)"
-              />
-              <stop
-                offset="1"
-                stopColor="var(--ring-end)"
-              />
-            </linearGradient>
-          </defs>
-          <circle
-            cx="44"
-            cy="44"
-            r="41"
-            className={styles["level-card__track"]}
+      <div
+        className={styles["level-card"]}
+        data-testid="fun-menu-level-card"
+      >
+        <div className={styles["level-card__emblem"]}>
+          <svg
+            viewBox="0 0 88 88"
+            className={styles["level-card__ring"]}
+            style={ringStyles}
+            data-motion="ring"
+            data-progress={progress}
+            role="progressbar"
+            aria-label={settings.label}
+            aria-valuenow={Math.round(progress)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <defs>
+              <linearGradient
+                id={gradientId}
+                x1="0.3"
+                y1="-0.7"
+                x2="0.7"
+                y2="0.45"
+              >
+                <stop
+                  offset="0"
+                  stopColor="var(--vip-progress-ring-start)"
+                />
+                <stop
+                  offset="1"
+                  stopColor="var(--ring-end)"
+                />
+              </linearGradient>
+            </defs>
+            <circle
+              cx="44"
+              cy="44"
+              r="41"
+              className={styles["level-card__track"]}
+            />
+            <circle
+              cx="44"
+              cy="44"
+              r="41"
+              pathLength="100"
+              stroke={`url(#${gradientId})`}
+              className={styles["level-card__arc"]}
+            />
+            <circle
+              cx="44"
+              cy="3"
+              r="6"
+              className={styles["level-card__bead"]}
+            />
+          </svg>
+          <ImageWithFallback
+            className={styles["level-card__image"]}
+            src={levelIcon?.previewUrl || "/mobile-nav/emblem.webp"}
+            srcset={levelIcon?.srcset}
+            alt=""
+            width={64}
+            height={64}
           />
-          <circle
-            cx="44"
-            cy="44"
-            r="41"
-            pathLength="100"
-            stroke={`url(#${gradientId})`}
-            className={styles["level-card__arc"]}
-          />
-          <circle
-            cx="44"
-            cy="3"
-            r="6"
-            className={styles["level-card__bead"]}
-          />
-        </svg>
-        <ImageWithFallback
-          className={styles["level-card__image"]}
-          src={levelIcon?.previewUrl || "/mobile-nav/emblem.webp"}
-          srcset={levelIcon?.srcset}
-          alt=""
-          width={64}
-          height={64}
-        />
-      </div>
-      <div className={styles["level-card__body"]}>
-        <span className={styles["level-card__label"]}>{settings.label}</span>
-        <strong className={styles["level-card__name"]}>{status.levelName}</strong>
-        <Button
-          as={ButtonRenderAs.Link}
-          href={settings.buttonUrl}
-          hierarchy={ButtonHierarchy.Outline}
-          tone={ButtonTone.Brand}
-          size={ButtonSize.Small}
-          onClick={onAction}
-          data-testid="fun-menu-level-button"
-        >
-          {settings.buttonText}
-        </Button>
+        </div>
+        <div className={styles["level-card__body"]}>
+          <span className={styles["level-card__label"]}>{settings.label}</span>
+          <strong className={styles["level-card__name"]}>{status.currentName}</strong>
+          <Button
+            as={ButtonRenderAs.Link}
+            href={settings.buttonUrl}
+            hierarchy={ButtonHierarchy.Outline}
+            tone={ButtonTone.Brand}
+            size={ButtonSize.Small}
+            onClick={onAction}
+            data-testid="fun-menu-level-button"
+          >
+            {settings.buttonText}
+          </Button>
+        </div>
       </div>
     </div>
   );

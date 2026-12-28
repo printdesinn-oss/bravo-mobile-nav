@@ -82,7 +82,11 @@ const MobileSidebar = () => {
           </button>
           <HeaderLogo className={styles["mobile-sidebar__logo"]} />
           {showLanguageSwitcher !== false && (
-            <div className={styles["mobile-sidebar__language"]}>
+            <div
+              className={styles["mobile-sidebar__language"]}
+              // In the same event as the language sheet: one replaces the other with the page frozen all the time.
+              onClick={isEditMode ? undefined : closeMenu}
+            >
               <LanguageTrigger source={LanguageSwitcherSource.Sidebar} />
             </div>
           )}

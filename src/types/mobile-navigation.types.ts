@@ -1,44 +1,55 @@
 import type { TGlobalMobileNavigationProps } from "@/config/global-components/types";
 import type { TTargetedConfig } from "@/config/types/visibility-lists.types";
 import {
+  BageLabelType,
   FunMenuAudience,
   FunMenuCardTone,
-  FunMenuOfferPosition,
+  FunMenuNotificationSource,
+  FunMenuRowType,
   MobileNavigationVersion
 } from "@/enums/mobile-nav.enums";
 import type { TUploadedAsset } from "@/types/asset.types";
 import type { TCardWithAction } from "@/types/card-action.types";
 
-export type TFunMenuNode = TTargetedConfig & {
-  audience: FunMenuAudience;
-};
-
-export type TFunMenuEntry = TFunMenuNode &
+export type TFunMenuNode = TTargetedConfig &
   TCardWithAction & {
-    label: string;
-    icon: TUploadedAsset | null;
-    badge?: string;
+    name: string;
+    audience: FunMenuAudience;
+    isForRegistered: boolean;
   };
 
-export type TFunMenuSection = {
-  title: string;
-  audience: FunMenuAudience;
-  items: TFunMenuEntry[];
+export type TFunMenuMarks = {
+  labelText: string;
+  labelType: BageLabelType;
+  notification: FunMenuNotificationSource;
 };
 
-export type TFunMenuGameCard = TFunMenuNode &
-  TCardWithAction & {
-    title: string;
+export type TFunMenuIcon = TFunMenuNode &
+  TFunMenuMarks & {
+    icon: TUploadedAsset | null;
+  };
+
+export type TFunMenuCard = TFunMenuNode &
+  TFunMenuMarks & {
     image: TUploadedAsset | null;
     tone: FunMenuCardTone;
   };
 
-export type TFunMenuOffer = TFunMenuNode &
-  TCardWithAction & {
-    altText: string;
-    image: TUploadedAsset | null;
-    position: FunMenuOfferPosition;
-  };
+export type TFunMenuBanner = TFunMenuNode & {
+  image: TUploadedAsset | null;
+};
+
+export type TFunMenuRowContent = {
+  type: FunMenuRowType;
+  icons: TFunMenuIcon[];
+  cards: TFunMenuCard[];
+  banner: TFunMenuBanner;
+};
+
+export type TFunMenuRow = {
+  title: string;
+  content: TFunMenuRowContent;
+};
 
 export type TFunMenuLevelCard = {
   isHidden: boolean;
@@ -50,6 +61,7 @@ export type TFunMenuLevelCard = {
 export type TFunMenuNotice = {
   isHidden: boolean;
   title: string;
+  titleWithName: string;
   text: string;
   textWithEmail: string;
   buttonText: string;
@@ -72,9 +84,7 @@ export type TFunMenuConfig = {
   coinImage: TUploadedAsset | null;
   coinOpenImage: TUploadedAsset | null;
   levelCard: TFunMenuLevelCard;
-  sections: TFunMenuSection[];
-  gameCards: TFunMenuGameCard[];
-  offers: TFunMenuOffer[];
+  rows: TFunMenuRow[];
   notice: TFunMenuNotice;
   signUp: TFunMenuSignUp;
 };

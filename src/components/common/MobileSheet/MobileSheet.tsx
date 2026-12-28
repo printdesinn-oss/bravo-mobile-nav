@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import gsap from "gsap";
 import { createPortal } from "react-dom";
@@ -8,6 +8,8 @@ import { MobileSheetSide } from "@/enums/mobile-nav.enums";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { isReducedMotion } from "./helpers";
 import styles from "./mobile-sheet.module.scss";
+import { lockPage, restorePageFocus } from "./pageLock";
+import { handOverScrim, hideScrim, showScrim } from "./scrimMotion";
 import { reducedMotion, slideMotion } from "./slideMotion";
 import { TSheetMotion } from "./types";
 import { useSheetDrag } from "./useSheetDrag";
@@ -62,6 +64,19 @@ const MobileSheet = ({
     onEscape: onClose
   });
 
+  useLayoutEffect(() => (isActive ? lockPage() : undefined), [isActive]);
+
+  // After the focus trap of a sheet that this one replaces has returned its focus.
+  useEffect(() => {
+    if (!isActive) {
+      return;
+    }
+
+    panelRef.current?.focus({ preventScroll: true });
+
+    return restorePageFocus;
+  }, [isActive]);
+
   useSheetDrag({
     panelRef,
     scrimRef,
@@ -85,26 +100,24 @@ const MobileSheet = ({
     const { enter, exit } = isReducedMotion() ? reducedMotion : motion;
     const motionContext = {
       panel,
-      scrim,
       side,
       velocity: velocityRef.current,
       isReopening: isExitingRef.current,
       onComplete: () => {
         isExitingRef.current = false;
+        handOverScrim(scrim);
         setIsRendered(false);
       }
     };
 
     velocityRef.current = 0;
 
-    if (isOpen) {
-      panel.focus({ preventScroll: true });
-    }
-
     const context = gsap.context(() => {
       if (isOpen) {
+        showScrim(scrim);
         enter(motionContext);
       } else {
+        hideScrim(scrim);
         exit(motionContext);
       }
     });
@@ -150,6 +163,7 @@ const MobileSheet = ({
         ref={scrimRef}
         className={clsx(styles["scrim"], !isOpen && styles["scrim--closing"])}
         onClick={onClose}
+        data-sheet-scrim={isOpen ? "open" : "closing"}
         data-testid={`${testId}-scrim`}
       />
       {panel}

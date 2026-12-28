@@ -2,6 +2,7 @@ import { MOBILE_NAVIGATION_V3_DEFAULTS } from "@/config/global-components/Global
 import type { TGlobalConfigData } from "@/config/global-components/types";
 import { Paths, ToggleType } from "@/enums";
 import { MobileNavigationVersion } from "@/enums/mobile-nav.enums";
+import { ALL_ROWS, withInboxBadge } from "./rows";
 
 /** An invented player. */
 export const PREVIEW_USER = {
@@ -16,6 +17,7 @@ type TPreviewOptions = {
   isEditMode: boolean;
   hasOpenPreview: boolean;
   isPlayer: boolean;
+  hasAllRows: boolean;
 };
 
 const asset = (name: string) => ({
@@ -45,10 +47,13 @@ const accountItem = (name: string, icon: string, href: string) => ({
 });
 const CATEGORIES = ["Popular", "New Games", "Bonus Buy", "Live Casino", "Crash Games", "Table Games"];
 
-export const createPreviewConfig = ({ isEditMode, hasOpenPreview, isPlayer }: TPreviewOptions): TGlobalConfigData => {
+export const createPreviewConfig = ({
+  isEditMode,
+  hasOpenPreview,
+  isPlayer,
+  hasAllRows
+}: TPreviewOptions): TGlobalConfigData => {
   const { funMenu } = MOBILE_NAVIGATION_V3_DEFAULTS;
-  const [rewards, ...otherSections] = funMenu.sections;
-  const [bonuses, ...otherRewards] = rewards.items;
 
   return {
     header: {
@@ -106,13 +111,7 @@ export const createPreviewConfig = ({ isEditMode, hasOpenPreview, isPlayer }: TP
         funMenu: {
           ...funMenu,
           isPreviewOpen: hasOpenPreview,
-          sections: [
-            {
-              ...rewards,
-              items: [{ ...bonuses, badge: "12" }, ...otherRewards]
-            },
-            ...otherSections
-          ]
+          rows: hasAllRows ? ALL_ROWS : withInboxBadge(funMenu.rows)
         }
       }
     },

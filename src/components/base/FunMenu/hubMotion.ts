@@ -17,10 +17,8 @@ const getCenter = (element: Element): TPoint => {
 
 /** The hub grows out of the coin and goes back into it. Icons fly from the coin, the nearest one first. */
 export const hubMotion: TSheetMotion = {
-  enter: ({ panel, scrim, isReopening }) => {
+  enter: ({ panel, isReopening }) => {
     const coin = document.querySelector(`[${FUN_MENU_COIN_ATTRIBUTE}]`);
-
-    gsap.to(scrim, { opacity: 1, duration: 0.24, ease: OUT });
 
     if (isReopening) {
       gsap.to(panel, {
@@ -103,8 +101,7 @@ export const hubMotion: TSheetMotion = {
       );
     });
   },
-  exit: ({ panel, scrim, onComplete }) => {
-    gsap.to(scrim, { opacity: 0, duration: 0.2 });
+  exit: ({ panel, onComplete }) => {
     gsap.to(panel.children, { opacity: 0, duration: 0.09 });
     gsap.to(panel, {
       scale: CLOSED_SCALE,
