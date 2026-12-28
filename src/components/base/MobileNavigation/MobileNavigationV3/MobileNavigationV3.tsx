@@ -84,7 +84,8 @@ const MobileNavigationV3 = () => {
   const loginUrl = useLoginUrl({ isAuthenticated: isUserLoggedIn });
   const isSearchOpen = isSidebarV1 ? isSearchModalOpen : isSidebarSearchOpen;
   const isFunMenuVisible = !!funMenu && !funMenu.isHidden;
-  const isFunMenuOpen = isFunMenuVisible && (isEditMode ? funMenu.isPreviewOpen : isFunMenuStateOpen);
+  // An early press waits for the profile: a player must not see the rows for guests.
+  const isFunMenuOpen = isFunMenuVisible && (isEditMode ? funMenu.isPreviewOpen : isFunMenuStateOpen && !isLoading);
 
   const closeFunMenu = useCallback(() => {
     dispatch(setFunMenuOpen(false));

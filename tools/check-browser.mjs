@@ -153,6 +153,14 @@ const checkWidth = async (width) => {
       frames.every(({ dim }) => Math.abs(dim - 1) < 0.01),
       `${Math.min(...frames.map(({ dim }) => dim))} ${Math.max(...frames.map(({ dim }) => dim))}`
     );
+    await page.mouse.move(width / 2, 200);
+    await page.mouse.wheel(0, 400);
+    await page.keyboard.press("PageDown");
+    await page.waitForTimeout(150);
+    check(
+      `${width}/${who} the page does not scroll under the language sheet`,
+      await page.evaluate(() => document.querySelector("#main-layout").scrollTop === 0 && window.scrollY === 0)
+    );
     check(`${width}/${who} the side menu gives way to the language sheet`, (await byId(page, "sidebar").count()) === 0);
 
     const language = await box(page, "mobile-language-menu");
