@@ -1,11 +1,11 @@
 import type { TVipProgressResponse } from "@/types/vip.types";
 
 export type TVipStatus = {
-  /** The status of this month. */
+  /** The status the player holds this month. */
   currentName: string;
-  /** The status already reached this month: it applies from the next one. */
+  /** The status earned this month: it applies from the next one. Null while nothing is earned yet. */
   reachedLevel: number | null;
-  /** From the reached status to the next one. */
+  /** From the earned status to the next one. */
   progress: number;
 };
 
@@ -17,8 +17,8 @@ export const getVipStatus = (vipProgress?: TVipProgressResponse): TVipStatus | n
   }
 
   const reachedIndex = levels.findIndex(({ tagId }) => tagId === predictedLevel?.tagId);
-  const isLastReached = reachedIndex >= 0 && reachedIndex === levels.length - 1;
-  const progress = isLastReached ? 100 : (levels.find(({ state }) => state === "active")?.progress ?? 0);
+  // The backend marks the earned level as active and puts the way to the next one on it.
+  const progress = levels.find(({ state }) => state === "active")?.progress ?? 0;
 
   return {
     currentName: currentLevel.name,

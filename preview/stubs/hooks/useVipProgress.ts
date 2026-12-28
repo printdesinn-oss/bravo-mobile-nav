@@ -1,23 +1,28 @@
 import type { TVipProgressLevel, TVipProgressResponse } from "@/types/vip.types";
 
 const NAMES = ["Explorer", "Adventurer", "Challenger", "Contender", "High Roller", "Elite"];
+const HALF_WAY = 50;
 
-/** On the site this is the answer of the backend. Here `?vip=1..6` is the reached level. */
+/**
+ * On the site this is the answer of the backend.
+ * Here `?now=1..6` is the status of this month and `?vip=0..6` the one earned for the next month (0: nothing yet).
+ */
 const getProgress = (): TVipProgressResponse => {
-  const query = typeof window === "undefined" ? "" : window.location.search;
-  const reached = Math.min(NAMES.length, Math.max(1, Number(new URLSearchParams(query).get("vip")) || 1));
+  const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
+  const now = Math.min(NAMES.length, Math.max(1, Number(params.get("now") || 1)));
+  const earned = Math.min(NAMES.length, Math.max(0, Number(params.get("vip") || 2)));
+  const activeIndex = Math.max(0, earned - 1);
   const levels = NAMES.map((name, index): TVipProgressLevel => {
-    if (index < reached) {
-      return { tagId: index + 1, name, state: "achieved", progress: 100 };
+    if (index === activeIndex) {
+      return { tagId: index + 1, name, state: "active", progress: earned === NAMES.length ? 100 : HALF_WAY };
     }
 
-    return index === reached
-      ? { tagId: index + 1, name, state: "active", progress: 40 }
+    return index < activeIndex
+      ? { tagId: index + 1, name, state: "achieved", progress: 100 }
       : { tagId: index + 1, name, state: "locked", progress: 0 };
   });
 
-  // The status of this month is one level behind the reached one.
-  return { currentLevel: levels[Math.max(0, reached - 2)], predictedLevel: levels[reached - 1], levels };
+  return { currentLevel: levels[now - 1], predictedLevel: earned ? levels[earned - 1] : null, levels };
 };
 
 export const useVipProgress = ({ enabled }: { enabled: boolean; staleTime?: number }) => ({

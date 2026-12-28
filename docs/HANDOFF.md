@@ -2,7 +2,7 @@
 
 ## What was tested, and what was not
 
-Tested on the local stand: types, lint, 17 unit tests, and 433 browser checks in Chrome at 320, 345, 360, 390, 469, 470, 600, 767 and 768px, for a new guest, a returning guest and a player.
+Tested on the local stand: types, lint, 24 unit tests, and 624 browser checks in Chrome at 320, 345, 360, 390, 469, 470, 600, 767 and 768px, for a new guest, a returning guest and a player.
 
 **Not tested:** the code has not run inside the real site. The stand uses stubs for the site's hooks, store and shared components. The patch was checked with `git apply` against the original files at `f512bb9`, but a full type check and build of `a4c-frontend` with it were not possible. Safari and real phones were not tested either. After the move, run the site's own type check, lint, tests and build, then go through the list at the end of this document.
 
@@ -68,7 +68,15 @@ The limits apply after the audience filter. To show different icons to guests an
 
 **Notification badge.** It shows a count from a real source and is hidden at zero. Sources now: bonuses to claim or activate (`useBonusPackages`), unread inbox messages (`useCustomerInbox`). A new source needs one more value in `FunMenuNotificationSource` and a case in `NotificationCount.tsx`. When the count of a source grows, the coin hops, also with the menu closed.
 
-**VIP card.** The text is the status of this month (`currentLevel`). The icon and the ring belong to the status already reached (`predictedLevel`): the ring shows the way from it to the next one. The level and the progress come from the backend (`useVipProgress`). The icons come from the Header V2 status block in the builder (`levelIcons`, VIP 1 to 6): upload all six there, a missing icon leaves the ring empty.
+**VIP card.** All data comes from the backend, `GET /vip/progress` (`useVipProgress`):
+
+| On the card | Field | Meaning |
+| --- | --- | --- |
+| Status name | `currentLevel.name` | The status the player holds this month |
+| Icon in the ring | `predictedLevel` | The status earned this month. It applies from the next one |
+| Ring | `progress` of the `active` level | The way from the earned status to the next one. Its colour is the colour of the next level |
+
+`predictedLevel` is null until the player earns the first level: the ring has no icon then. `currentLevel` is null for a player with no status at all: the card is hidden. The icons come from the Header V2 status block in the builder (`levelIcons`, VIP 1 to 6): upload all six there.
 
 Audience values: everyone, logged in, logged out (all), new guest, guest with an account. A guest has an account when there is no token but the user cookie of a previous session exists. The email is masked before it is shown.
 

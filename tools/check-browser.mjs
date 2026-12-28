@@ -374,27 +374,43 @@ const getPeak = (page, selector, key, time) =>
 // The icon is the reached level, the ring has the colour of the next one.
 const RING_ENDS = ["#4bff4b", "#02d1fc", "#b026ff", "#f9dd5e", "#e8ecd7", "#e8ecd7"];
 
+const VIP_NAMES = ["Explorer", "Adventurer", "Challenger", "Contender", "High Roller", "Elite"];
+
 const checkVip = async () => {
   await Promise.all(
     RING_ENDS.map(async (color, index) => {
       const level = index + 1;
-      const page = await open({ width: 360, query: `&vip=${level}` });
+      const page = await open({ width: 360, query: `&now=${7 - level}&vip=${level}` });
 
       await byId(page, "fun-menu-coin").click();
       await settle(page);
 
       const card = await byId(page, "fun-menu-level-card").evaluate((node) => ({
+        name: node.querySelector("strong").textContent,
         icon: decodeURIComponent(node.querySelector("img").src),
         ring: getComputedStyle(node.querySelector("svg")).getPropertyValue("--ring-end").trim(),
         progress: node.querySelector("svg").getAttribute("aria-valuenow")
       }));
 
+      check(`VIP ${level} keeps the name of this month`, card.name === VIP_NAMES[6 - level], card.name);
       check(`VIP ${level} icon`, card.icon.includes(`vip-${level}.webp`), card.icon);
       check(`VIP ${level} ring colour`, card.ring === color, card.ring);
-      check(`VIP ${level} progress`, card.progress === (level === 6 ? "100" : "40"), card.progress);
+      check(`VIP ${level} progress`, card.progress === (level === 6 ? "100" : "50"), card.progress);
       await page.context().close();
     })
   );
+};
+
+const checkNoVip = async () => {
+  const page = await open({ width: 360, query: "&now=3&vip=0" });
+
+  await byId(page, "fun-menu-coin").click();
+  await settle(page);
+
+  const card = byId(page, "fun-menu-level-card");
+
+  check("nothing earned yet: the name stays, the ring has no icon", (await card.innerText()).includes("Challenger") && (await card.locator("img").count()) === 0);
+  await page.context().close();
 };
 
 const checkAttention = async () => {
@@ -455,7 +471,7 @@ const run = async (tasks) => {
   results.filter(({ reason }) => reason).forEach(({ reason }) => failures.push(String(reason).split("\n", 4).join(" ")));
 };
 
-await run([checkDesktop(), checkReducedMotion(), checkBuilder(), checkInteractions(), checkRows(360), checkRows(470), checkAttention(), checkVip()]);
+await run([checkDesktop(), checkReducedMotion(), checkBuilder(), checkInteractions(), checkRows(360), checkRows(470), checkAttention(), checkVip(), checkNoVip()]);
 
 for (let index = 0; index < WIDTHS.length; index += 4) {
   await run(WIDTHS.slice(index, index + 4).map(checkWidth));

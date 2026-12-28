@@ -36,11 +36,11 @@ const FunMenuLevelCard = ({ settings, isEditMode, className, onAction }: TFunMen
     return null;
   }
 
-  const { progress } = status;
-  const level = status.reachedLevel ?? 1;
-  const levelIcon = header?.HeaderV2?.statusBlockSettings?.levelIcons?.[`vip${level}` as keyof TStatusBlockLevelIcons];
+  const { progress, reachedLevel } = status;
+  const levelIcons = header?.HeaderV2?.statusBlockSettings?.levelIcons;
+  const levelIcon = reachedLevel ? levelIcons?.[`vip${reachedLevel}` as keyof TStatusBlockLevelIcons] : null;
   // The ring leads to the next level, so it takes the colour of that level.
-  const ringLevel = Math.min(LAST_LEVEL, Math.max(FIRST_RING_LEVEL, level + 1));
+  const ringLevel = Math.min(LAST_LEVEL, Math.max(FIRST_RING_LEVEL, (reachedLevel ?? 0) + 1));
   const ringStyles = {
     "--ring-progress": progress,
     "--ring-end": `var(--vip-progress-ring-vip-${ringLevel}-end)`,
