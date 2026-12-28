@@ -108,14 +108,17 @@ const FunMenuLevelCard = ({ settings, isEditMode, className, onAction }: TFunMen
               className={styles["level-card__bead"]}
             />
           </svg>
-          <ImageWithFallback
-            className={styles["level-card__image"]}
-            src={levelIcon?.previewUrl || "/mobile-nav/emblem.webp"}
-            srcset={levelIcon?.srcset}
-            alt=""
-            width={64}
-            height={64}
-          />
+          {/* No stand-in: the icon of another level would tell the player a wrong status. */}
+          {levelIcon?.previewUrl && (
+            <ImageWithFallback
+              className={styles["level-card__image"]}
+              src={levelIcon.previewUrl}
+              srcset={levelIcon.srcset}
+              alt=""
+              width={64}
+              height={64}
+            />
+          )}
         </div>
         <div className={styles["level-card__body"]}>
           <span className={styles["level-card__label"]}>{settings.label}</span>

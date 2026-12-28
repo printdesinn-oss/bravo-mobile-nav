@@ -31,7 +31,7 @@ yarn install
 yarn dev
 ```
 
-Open `http://localhost:3000/?who=player`. Options: `who=guest|returning|player`, `open=1` (Fun menu is open), `rows=all` (rows of every type), `edit=1` (builder mode).
+Open `http://localhost:3000/?who=player`. Options: `who=guest|returning|player`, `open=1` (Fun menu is open), `rows=all` (rows of every type), `vip=1..6` (reached VIP level), `edit=1` (builder mode).
 
 On a computer, open `/view.html`: it shows the stand at a chosen width.
 

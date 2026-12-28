@@ -68,7 +68,7 @@ The limits apply after the audience filter. To show different icons to guests an
 
 **Notification badge.** It shows a count from a real source and is hidden at zero. Sources now: bonuses to claim or activate (`useBonusPackages`), unread inbox messages (`useCustomerInbox`). A new source needs one more value in `FunMenuNotificationSource` and a case in `NotificationCount.tsx`. When the count of a source grows, the coin hops, also with the menu closed.
 
-**VIP card.** The text is the status of this month (`currentLevel`). The icon and the ring belong to the status already reached (`predictedLevel`): the ring shows the way from it to the next one. Icons come from the Header V2 status block.
+**VIP card.** The text is the status of this month (`currentLevel`). The icon and the ring belong to the status already reached (`predictedLevel`): the ring shows the way from it to the next one. The level and the progress come from the backend (`useVipProgress`). The icons come from the Header V2 status block in the builder (`levelIcons`, VIP 1 to 6): upload all six there, a missing icon leaves the ring empty.
 
 Audience values: everyone, logged in, logged out (all), new guest, guest with an account. A guest has an account when there is no token but the user cookie of a previous session exists. The email is masked before it is shown.
 

@@ -47,6 +47,13 @@ const accountItem = (name: string, icon: string, href: string) => ({
 });
 const CATEGORIES = ["Popular", "New Games", "Bonus Buy", "Live Casino", "Crash Games", "Table Games"];
 
+const LEVEL_ICONS = Object.fromEntries(
+  [1, 2, 3, 4, 5, 6].map((level) => [
+    `vip${level}`,
+    { originalName: `vip-${level}`, previewUrl: `/preview/vip-${level}.webp`, srcset: [] }
+  ])
+);
+
 export const createPreviewConfig = ({
   isEditMode,
   hasOpenPreview,
@@ -59,6 +66,7 @@ export const createPreviewConfig = ({
     header: {
       editMode: isEditMode,
       HeaderV2: {
+        statusBlockSettings: { levelIcons: LEVEL_ICONS },
         isUserLoggedIn: isPlayer,
         isLogoVisible: true,
         logoImage: asset("logo"),
