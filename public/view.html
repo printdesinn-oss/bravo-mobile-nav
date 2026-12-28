@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bravo mobile navigation V3: просмотр</title>
+<style>
+  body { margin: 0; min-height: 100vh; background: #1b1f23; color: #eee; font: 14px/1.4 system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: center; padding: 12px; }
+  fieldset { display: flex; gap: 4px; margin: 0; padding: 0; border: 0; align-items: center; }
+  legend { float: left; margin-right: 6px; color: #aaa; }
+  button { padding: 8px 12px; border: 0; border-radius: 8px; background: #30363c; color: inherit; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: #62dfd2; color: #001723; }
+  button:focus-visible { outline: 2px solid #fff; }
+  iframe { display: block; margin: 0 auto 16px; height: min(800px, calc(100vh - 80px)); border: 0; border-radius: 16px; background: #001723; }
+</style>
+<header>
+  <fieldset id="width"><legend>Ширина</legend></fieldset>
+  <fieldset id="who"><legend>Кто</legend></fieldset>
+</header>
+<iframe title="Сайт на выбранной ширине"></iframe>
+<script>
+  const frame = document.querySelector("iframe");
+  const state = { width: "360", who: "guest" };
+  const options = {
+    width: [["320", "320"], ["360", "360"], ["390", "390"], ["469", "469"], ["470", "470"], ["600", "600"], ["767", "767"]],
+    who: [["guest", "Новый гость"], ["returning", "Гость с аккаунтом"], ["player", "Игрок"]]
+  };
+  const apply = (name) => {
+    for (const button of document.querySelectorAll(`#${name} button`)) {
+      button.setAttribute("aria-pressed", button.value === state[name]);
+    }
+    if (name === "width") frame.style.width = `${state.width}px`;
+    else frame.src = `/?who=${state.who}`;
+  };
+  for (const name of Object.keys(options)) {
+    for (const [value, text] of options[name]) {
+      const button = Object.assign(document.createElement("button"), { type: "button", value, textContent: text });
+      button.onclick = () => { state[name] = value; apply(name); };
+      document.getElementById(name).append(button);
+    }
+    apply(name);
+  }
+</script>
+</html>

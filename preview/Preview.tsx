@@ -18,17 +18,20 @@ type TPreviewProps = {
 
 const VISITORS = ["guest", "returning", "player"];
 
-const setReturningGuestCookie = (isReturning: boolean) => {
+const setVisitorCookies = (who: string) => {
+  const isReturning = who === "returning";
+
   if (typeof document !== "undefined") {
     const user = encodeURIComponent(JSON.stringify({ id: 1, email: PREVIEW_USER.email }));
 
     document.cookie = `user=${isReturning ? user : ""}; path=/; max-age=${isReturning ? 3600 : 0}`;
+    document.cookie = `preview-who=${who}; path=/`;
   }
 };
 
 const Preview = ({ who, isEditMode, hasOpenPreview }: TPreviewProps) => {
   const [store] = useState(() => {
-    setReturningGuestCookie(who === "returning");
+    setVisitorCookies(who);
 
     return createStore(who === "player" ? PREVIEW_USER : null);
   });

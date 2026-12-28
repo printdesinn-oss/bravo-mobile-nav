@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import Preview from "../../preview/Preview";
 
 type TPageProps = {
@@ -5,7 +6,9 @@ type TPageProps = {
 };
 
 const Page = async ({ searchParams }: TPageProps) => {
-  const { who = "player", edit, open } = await searchParams;
+  const { who: queryWho, edit, open } = await searchParams;
+  // Links in the menus lead to pages without "who": keep the visitor chosen before.
+  const who = queryWho ?? (await cookies()).get("preview-who")?.value ?? "player";
 
   return (
     <Preview

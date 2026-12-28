@@ -33,6 +33,8 @@ yarn dev
 
 Open `http://localhost:3000/?who=player`. Options: `who=guest|returning|player`, `open=1` (Fun menu is open), `edit=1` (builder mode).
 
+On a computer, open `/view.html`: it shows the stand at a chosen width.
+
 ## Checks
 
 ```bash
