@@ -61,6 +61,70 @@ const hasDividers = (page) =>
     );
   });
 
+const recordHandOver = async (page) => {
+  // From the press on: the page stays inert, dark and out of reach in every frame.
+  await page.evaluate(() => {
+    const main = document.querySelector("#main-layout");
+    const frames = (window.handOver = []);
+    const startedAt = performance.now();
+    const step = () => {
+      const dim = [...document.querySelectorAll("[data-sheet-scrim]")].reduce((sum, { style }) => sum + Number(style.opacity), 0);
+      const hit = document.elementFromPoint(innerWidth - 4, 300);
+
+      frames.push({ dim, isFrozen: main.inert && !main.contains(hit) });
+
+      if (performance.now() - startedAt < 800) {
+        requestAnimationFrame(step);
+      }
+    };
+
+    step();
+  });
+};
+
+const checkHandOver = async (page, name) => {
+  const frames = await page.evaluate(() => window.handOver);
+  const dims = frames.map(({ dim }) => dim);
+
+  check(`${name}: the page is frozen during the hand-over`, frames.length > 10 && frames.every(({ isFrozen }) => isFrozen), `${frames.length} frames, ${frames.filter(({ isFrozen }) => !isFrozen).length} not frozen`);
+  check(`${name}: the page stays dark during the hand-over`, dims.every((dim) => Math.abs(dim - 1) < 0.01), `${Math.min(...dims)} ${Math.max(...dims)}`);
+};
+
+const checkOneMenu = async (width) => {
+  const page = await open({ width });
+
+  for (const [button, menu] of [["user-menu-button", "user-menu-drawer"], ["header-menu-toggle-button", "sidebar"]]) {
+    await byId(page, "fun-menu-coin").click();
+    await settle(page);
+    await recordHandOver(page);
+    await byId(page, button).click();
+    await settle(page);
+    await checkHandOver(page, `${width} fun menu to ${menu}`);
+    check(`${width} ${menu} replaces the fun menu`, (await byId(page, menu).count()) === 1 && (await page.locator("[role='dialog']").count()) === 1);
+    await shot(page, `${width}-${menu}-after-fun`);
+    await page.keyboard.press("Escape");
+    await settle(page);
+    check(
+      `${width} ${menu} closes: nothing is left, the page is free, the focus is on its button`,
+      await page.evaluate(
+        (id) => !document.querySelector("[role='dialog']") && !document.querySelector("#main-layout").inert && document.activeElement?.getAttribute("data-testid") === id,
+        button
+      ),
+      await page.evaluate(() => document.activeElement?.getAttribute("data-testid") ?? "body")
+    );
+  }
+
+  for (const [name, position] of [["the balance", { x: width - 150, y: 28 }], ["an empty part of the header", { x: 140, y: 5 }], ["the page", { x: width / 2, y: 59 }]]) {
+    await byId(page, "fun-menu-coin").click();
+    await settle(page);
+    await page.mouse.click(position.x, position.y);
+    await settle(page);
+    check(`${width} a press on ${name} closes the fun menu`, (await page.locator("[role='dialog']").count()) === 0);
+  }
+
+  await page.context().close();
+};
+
 const checkWidth = async (width) => {
   const isWide = width >= 470;
   const gap = isWide ? 16 : 8;
@@ -124,35 +188,11 @@ const checkWidth = async (width) => {
       await shot(page, `${width}-sidebar`);
     }
 
-    // From the press on: the page stays inert, dark and out of reach in every frame.
-    await page.evaluate(() => {
-      const main = document.querySelector("#main-layout");
-      const frames = (window.handOver = []);
-      const startedAt = performance.now();
-      const step = () => {
-        const dim = [...document.querySelectorAll("[data-sheet-scrim]")].reduce((sum, { style }) => sum + Number(style.opacity), 0);
-        const hit = document.elementFromPoint(innerWidth - 4, 300);
-
-        frames.push({ dim, isFrozen: main.inert && !main.contains(hit) });
-
-        if (performance.now() - startedAt < 800) {
-          requestAnimationFrame(step);
-        }
-      };
-
-      step();
-    });
+    await recordHandOver(page);
     await byId(page, "language-trigger").click();
     await settle(page);
 
-    const frames = await page.evaluate(() => window.handOver);
-
-    check(`${width}/${who} the page is frozen during the hand-over`, frames.length > 10 && frames.every(({ isFrozen }) => isFrozen));
-    check(
-      `${width}/${who} the page stays dark during the hand-over`,
-      frames.every(({ dim }) => Math.abs(dim - 1) < 0.01),
-      `${Math.min(...frames.map(({ dim }) => dim))} ${Math.max(...frames.map(({ dim }) => dim))}`
-    );
+    await checkHandOver(page, `${width}/${who} side menu to language`);
     await page.mouse.move(width / 2, 200);
     await page.mouse.wheel(0, 400);
     await page.keyboard.press("PageDown");
@@ -246,6 +286,16 @@ const checkInteractions = async () => {
   await settle(page);
   check("a press on the scrim closes the fun menu", (await byId(page, "fun-menu").count()) === 0);
 
+  const getGaps = () =>
+    byId(page, "mobile-navigation").evaluate((nav) => {
+      const active = nav.querySelector("[data-active]");
+      const bar = active.parentElement;
+      const [outer, pill, first, last] = [bar, bar.firstElementChild, bar.children[1], bar.lastElementChild].map((node) => node.getBoundingClientRect());
+
+      return [pill.top - outer.top, outer.bottom - pill.bottom, first.left - outer.left, outer.right - last.right, pill.left - active.getBoundingClientRect().left + 4];
+    });
+  const isFour = (gaps) => gaps.every((gap) => Math.abs(gap - 4) < 0.1);
+
   await byId(page, "mobile-navigation-item-promotions").click();
   await page.waitForURL("**/promotions");
   await settle(page);
@@ -257,6 +307,15 @@ const checkInteractions = async () => {
     return [highlight, active].map((node) => node?.getBoundingClientRect().x ?? -1);
   });
 
+  const gaps = await getGaps();
+
+  check("4px around the highlight and the tabs", isFour(gaps), `${gaps}`);
+  await byId(page, "mobile-navigation").locator("[data-testid^='mobile-navigation-item']").first().click();
+  await settle(page);
+
+  const firstGaps = await getGaps();
+
+  check("4px around the highlight of the first tab", isFour(firstGaps), `${firstGaps}`);
   check("the highlight moves to the new tab", near(pill, tab), `${pill} ${tab}`);
 
   const events = await page.evaluate(() => window.previewEvents?.map(({ eventType }) => eventType) ?? []);
@@ -494,6 +553,8 @@ const run = async (tasks) => {
 };
 
 await run([checkDesktop(), checkReducedMotion(), checkBuilder(), checkInteractions(), checkRows(360), checkRows(470), checkAttention(), checkVip(), checkNoVip(), checkRegisteredOnly()]);
+// Apart from the crowd: they count the frames of the hand-over.
+await run([checkOneMenu(360), checkOneMenu(470)]);
 
 for (let index = 0; index < WIDTHS.length; index += 4) {
   await run(WIDTHS.slice(index, index + 4).map(checkWidth));

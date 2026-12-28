@@ -2,7 +2,7 @@
 
 ## What was tested, and what was not
 
-Tested on the local stand: types, lint, 25 unit tests, and 626 browser checks in Chrome at 320, 345, 360, 390, 469, 470, 600, 767 and 768px, for a new guest, a returning guest and a player.
+Tested on the local stand: types, lint, 29 unit tests, and 650 browser checks in Chrome at 320, 345, 360, 390, 469, 470, 600, 767 and 768px, for a new guest, a returning guest and a player.
 
 **Not tested:** the code has not run inside the real site. The stand uses stubs for the site's hooks, store and shared components. The patch was checked with `git apply` against the original files at `f512bb9`, but a full type check and build of `a4c-frontend` with it were not possible. Safari and real phones were not tested either. After the move, run the site's own type check, lint, tests and build, then go through the list at the end of this document.
 
@@ -19,6 +19,12 @@ There are three independent switches in the builder. Select all three to get the
 Header and side menu have no settings of their own, so an editor does not fill in the same content twice and the desktop stays the same. `withBaseVersionFields` does this. To roll back, select the previous version.
 
 The server does not know the screen width. Both the mobile and the desktop tree are therefore in the first HTML, and CSS shows the right one. After hydration only one tree stays mounted (`useVersionViewport`).
+
+## One menu at a time
+
+Only one menu, sheet or modal is open at any moment. When something opens, the Fun menu closes in the same render, as the side menu does for the language sheet: the page stays dark and frozen between the two. A press outside the Fun menu closes it too, the header included.
+
+The rule is in `lib/redux/features/modals/singleMenu.ts`, called from `modalsSlice.ts` (in the patch). A new menu in the slice needs one more key in its list. The rule touches the Fun menu only, so the desktop, where the side menu stays open next to other menus, does not change. The logout confirmation still opens over the account menu, as on the site now.
 
 ## Side menu: what differs from V2
 
@@ -100,7 +106,7 @@ A saved bottom menu has no Version 3 settings. `resolveData` fills in the defaul
 | `Header.tsx`, `Sidebar.tsx`, both `versions.ts` and configs | Register V3 |
 | `useHeaderVersion.ts` | V3 returns the V2 settings (the balance reads them) |
 | `MobileNavigation.tsx`, its config and `types.ts` | Version switch and new fields |
-| `modalsSlice.ts`, `selectors.ts` | `isFunMenuOpen`, `setFunMenuOpen`, `selectIsFunMenuOpen` |
+| `modalsSlice.ts`, `selectors.ts` | `isFunMenuOpen`, `setFunMenuOpen`, `selectIsFunMenuOpen`, and the rule "one menu at a time" |
 | `telemetry/enums.ts` | The events below |
 | `useUserDetails.ts` | Adds `firstName` to the `user` cookie, so a logged-out player can be greeted by name. The cookie already holds the email. Without this edit the title has no name |
 

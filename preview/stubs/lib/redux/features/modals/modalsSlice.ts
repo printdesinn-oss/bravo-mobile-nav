@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { closeFunMenuUnderOthers, openFunMenu } from "@/lib/redux/features/modals/singleMenu";
 import type { LanguageSwitcherSource } from "@/lib/telemetry/enums";
 
 const modalsSlice = createSlice({
@@ -50,8 +51,15 @@ const modalsSlice = createSlice({
       state.isLanguageMenuOpen = false;
     },
     setFunMenuOpen: (state, action: PayloadAction<boolean>) => {
-      state.isFunMenuOpen = action.payload;
+      if (action.payload) {
+        openFunMenu(state);
+      } else {
+        state.isFunMenuOpen = false;
+      }
     }
+  },
+  extraReducers: (builder) => {
+    builder.addMatcher(({ type }) => type.startsWith("modals/"), closeFunMenuUnderOthers);
   }
 });
 

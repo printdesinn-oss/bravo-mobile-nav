@@ -31,9 +31,10 @@ export const useActivePill = ({ barRef, pillRef, activeKey }: TUseActivePillOpti
         return;
       }
 
+      const { left, width: tabWidth } = tab.getBoundingClientRect();
       const position = {
-        x: tab.offsetLeft,
-        width: tab.offsetWidth,
+        x: left - bar.getBoundingClientRect().left,
+        width: tabWidth,
         opacity: 1,
         overwrite: true
       };

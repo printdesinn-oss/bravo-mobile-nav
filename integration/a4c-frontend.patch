@@ -270,10 +270,17 @@ index 858adf0..3d8756d 100644
    buttonName: string;
    editMode?: boolean;
 diff --git a/src/lib/redux/features/modals/modalsSlice.ts b/src/lib/redux/features/modals/modalsSlice.ts
-index 68c7497..e38540d 100644
+index 68c7497..81791d7 100644
 --- a/src/lib/redux/features/modals/modalsSlice.ts
 +++ b/src/lib/redux/features/modals/modalsSlice.ts
-@@ -14,6 +14,7 @@ export type TModalsState = {
+@@ -1,5 +1,6 @@
+ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+ import { LanguageSwitcherSource } from "@/lib/telemetry/enums";
++import { closeFunMenuUnderOthers, openFunMenu } from "./singleMenu";
+ 
+ export type TModalsState = {
+   isSideMenuOpen: boolean;
+@@ -14,6 +15,7 @@ export type TModalsState = {
    isLanguageMenuOpen: boolean;
    languageMenuSource: LanguageSwitcherSource | null;
    isLuckyPopupOpen: boolean;
@@ -281,7 +288,7 @@ index 68c7497..e38540d 100644
  };
  
  const initialState: TModalsState = {
-@@ -28,7 +29,8 @@ const initialState: TModalsState = {
+@@ -28,7 +30,8 @@ const initialState: TModalsState = {
    isLogoutConfirmationOpen: false,
    isLanguageMenuOpen: false,
    languageMenuSource: null,
@@ -291,17 +298,25 @@ index 68c7497..e38540d 100644
  };
  
  export const modalsSlice = createSlice({
-@@ -97,6 +99,9 @@ export const modalsSlice = createSlice({
+@@ -97,7 +100,17 @@ export const modalsSlice = createSlice({
      },
      closeLuckyPopup: (state) => {
        state.isLuckyPopupOpen = false;
 +    },
 +    setFunMenuOpen: (state, action: PayloadAction<boolean>) => {
-+      state.isFunMenuOpen = action.payload;
++      if (action.payload) {
++        openFunMenu(state);
++      } else {
++        state.isFunMenuOpen = false;
++      }
      }
++  },
++  extraReducers: (builder) => {
++    builder.addMatcher(({ type }) => type.startsWith("modals/"), closeFunMenuUnderOthers);
    }
  });
-@@ -119,7 +124,8 @@ export const {
+ 
+@@ -119,7 +132,8 @@ export const {
    toggleLanguageMenu,
    closeLanguageMenu,
    openLuckyPopup,

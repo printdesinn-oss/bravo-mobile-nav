@@ -9,7 +9,7 @@ import { GlobalComponentKey } from "@/config/enums";
 import { useIsGlobalComponentVisible } from "@/config/hooks/useIsGlobalComponentVisible";
 import { ComponentThemeTypes, useThemeStyles } from "@/hooks/useThemeStyles";
 import { useUserDetails } from "@/hooks/useUserDetails";
-import { toggleSideMenu } from "@/lib/redux/features/modals/modalsSlice";
+import { setFunMenuOpen, toggleSideMenu } from "@/lib/redux/features/modals/modalsSlice";
 import { selectIsFunMenuOpen, selectIsSideMenuOpen } from "@/lib/redux/features/modals/selectors";
 import { useAppDispatch, useAppSelector } from "@/lib/redux/hook";
 import { useGlobalConfig } from "@/providers/GlobalConfigProvider";
@@ -38,6 +38,8 @@ const MobileHeader = () => {
     <header
       className={clsx(styles["mobile-header"], isFunMenuOpen && styles["mobile-header--raised"])}
       style={themeStyles}
+      // The header lies over the scrim of the Fun menu: a press on any part of it is a press outside the menu.
+      onClick={isFunMenuOpen ? () => dispatch(setFunMenuOpen(false)) : undefined}
       data-testid="header"
     >
       <div

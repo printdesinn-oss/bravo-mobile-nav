@@ -40,9 +40,8 @@
   }
 
   &__bar {
-    @include gold-surface(0.5px);
-
     position: relative;
+    isolation: isolate;
     display: flex;
     flex: 1;
     align-items: center;
@@ -52,11 +51,23 @@
     padding: 4px;
     border-radius: var(--nav-bottom-menu-radius);
     box-shadow: 0 4px 16px var(--nav-bottom-menu-shadow-drop);
+
+    // On its own layer: screens draw the thin border as 0.5px or 1px, and it must not shift the 4px gaps.
+    &::before {
+      @include gold-surface(0.5px);
+
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      pointer-events: none;
+    }
   }
 
   &__pill {
     position: absolute;
-    top: 3.5px;
+    top: 4px;
     left: 0;
     height: 48px;
     border-radius: var(--nav-bottom-menu-tab-radius);
