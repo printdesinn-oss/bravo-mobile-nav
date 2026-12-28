@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef } from "react";
 import { CloseIcon } from "@/assets/icons/CloseIcon";
 import HeaderLogo from "@/components/base/Header/HeaderV2/components/HeaderLogo";
 import { LanguageTrigger } from "@/components/base/LanguageSwitcher";
-import AccentMenu from "@/components/base/Sidebar/SidebarV2/components/AccentMenu";
 import CategoriesMenu from "@/components/base/Sidebar/SidebarV2/components/CategoriesMenu";
 import SidebarFooter from "@/components/base/Sidebar/SidebarV2/components/SidebarFooter";
 import SidebarSearchModal from "@/components/base/Sidebar/SidebarV2/components/SidebarSearch/components/SidebarSearchModal";
@@ -108,9 +107,6 @@ const MobileSidebar = () => {
               />
             </div>
           )}
-          <div data-motion="step">
-            <AccentMenu />
-          </div>
           <div
             className={styles["mobile-sidebar__categories"]}
             data-motion="step"

@@ -20,6 +20,14 @@ Header and side menu have no settings of their own, so an editor does not fill i
 
 The server does not know the screen width. Both the mobile and the desktop tree are therefore in the first HTML, and CSS shows the right one. After hydration only one tree stays mounted (`useVersionViewport`).
 
+## Side menu: what differs from V2
+
+Sidebar V2 was one component for mobile and desktop. V3 gives mobile its own drawer:
+
+- No Accent menu. On mobile the Fun menu of the bottom navigation takes its place. The Accent menu stays in the builder for the desktop. Its cards do not move by themselves: add them to the Fun menu rows. Switch the side menu and the bottom menu to V3 together, or these entries disappear on mobile.
+- New: a head with a close button, the logo and the language button, and a fixed width of 320px.
+- Same as V2: search, categories, standard menu, deposit button.
+
 ## Breakpoints
 
 | Width | Behaviour |
