@@ -1,0 +1,116 @@
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--modal-z-index);
+  background: var(--mobile-overlay);
+  opacity: 0;
+  touch-action: none;
+
+  &--closing {
+    pointer-events: none;
+  }
+}
+
+.mobile-sheet {
+  position: fixed;
+  z-index: var(--modal-z-index);
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  color: var(--text-body-main);
+  will-change: transform;
+
+  &__handle {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    z-index: 1;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 2px;
+    background: var(--mobile-sheet-handle);
+  }
+
+  &--bottom {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-height: calc(100dvh - var(--mobile-header-height));
+    border: 1px solid var(--modal-border);
+    border-bottom: 0;
+    border-radius: var(--border-radius-xl) var(--border-radius-xl) 0 0;
+    background: var(--modal-background);
+  }
+
+  &--left {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--nav-side-menu-max-width);
+    max-width: calc(100% - 40px);
+    border-radius: 0 var(--border-radius-xl) var(--border-radius-xl) 0;
+    background: var(--nav-side-menu-background);
+    touch-action: pan-y;
+  }
+
+  &--right {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--mobile-account-drawer-width);
+    max-width: calc(100% - 40px);
+    background: var(--modal-background);
+    touch-action: pan-y;
+  }
+
+  &--floating {
+    right: var(--mobile-navigation-side-gap);
+    bottom: calc(var(--mobile-navigation-height) + env(safe-area-inset-bottom, 0px));
+    left: var(--mobile-navigation-side-gap);
+  }
+
+  // The spring lifts the sheet above its rest position for a moment: cover the gap behind it.
+  &--bottom::after,
+  &--left::before,
+  &--right::after {
+    content: "";
+    position: absolute;
+    background: inherit;
+    pointer-events: none;
+  }
+
+  &--bottom::after {
+    top: 100%;
+    right: -1px;
+    left: -1px;
+    height: 60px;
+  }
+
+  &--left::before {
+    top: 0;
+    right: 100%;
+    bottom: 0;
+    width: 60px;
+  }
+
+  &--right::after {
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: 60px;
+  }
+
+  &--inline {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+  }
+}
+
+@media (min-width: 470px) {
+  .mobile-sheet--floating {
+    left: auto;
+    width: var(--fun-menu-max-width);
+  }
+}

@@ -1,0 +1,123 @@
+/* Mobile navigation V3 tokens. Names follow the Figma variables: fun-menu/background/tint/1 -> --fun-menu-background-tint-1.
+   They sit in a layer, so any value from the theme file (not layered) overrides them. */
+@layer mobile-nav-tokens {
+  :root {
+    --fun-menu-background-tint-1: #0d7a81;
+    --fun-menu-background-tint-2: #0a5f69;
+    --fun-menu-background-tint-3: #063c48;
+    --fun-menu-background-tint-4: #07434e;
+    --fun-menu-background-glow-top-start: #c9ffff80;
+    --fun-menu-background-glow-top-mid: #74fdff24;
+    --fun-menu-background-glow-top-end: #74fdff00;
+    --fun-menu-background-glow-bottom-start: #74fdff4d;
+    --fun-menu-background-glow-bottom-end: #74fdff00;
+    --fun-menu-background-shade-edge: #041a2400;
+    --fun-menu-background-shade-center: #041a24;
+    --fun-menu-border-edge: #74fdff24;
+    --fun-menu-border-side: #74fdff80;
+    --fun-menu-border-gold: #dfb865e5;
+    --fun-menu-border-gold-highlight: #ffe4a3;
+    --fun-menu-divider-edge: #74fdff00;
+    --fun-menu-divider-center: #74fdff66;
+    --fun-menu-level-card-background-glow-blue-start: #02d1fc;
+    --fun-menu-level-card-background-glow-blue-end: #02d1fc00;
+    --fun-menu-level-card-background-glow-green-start: #009750;
+    --fun-menu-level-card-background-glow-green-end: #00975000;
+    --fun-menu-level-card-border: #004057;
+    --fun-menu-level-card-ring-track: #ffffff12;
+    --fun-menu-level-card-emblem-shadow-color: #000a0e8c;
+    --fun-menu-game-card-blue-background-sheen-start: #74fdff1a;
+    --fun-menu-game-card-blue-background-sheen-end: #74fdff00;
+    --fun-menu-game-card-blue-background-glow-start: #0fb5e46b;
+    --fun-menu-game-card-blue-background-glow-end: #0fb5e400;
+    --fun-menu-game-card-blue-border-top: #74fdff59;
+    --fun-menu-game-card-blue-border-middle: #74fdff14;
+    --fun-menu-game-card-blue-border-bottom: #0fb5e466;
+    --fun-menu-game-card-green-background-sheen-start: #74fdff1a;
+    --fun-menu-game-card-green-background-sheen-end: #74fdff00;
+    --fun-menu-game-card-green-background-glow-start: #0ec37e6b;
+    --fun-menu-game-card-green-background-glow-end: #0ec37e00;
+    --fun-menu-game-card-green-border-top: #74fdff59;
+    --fun-menu-game-card-green-border-middle: #74fdff14;
+    --fun-menu-game-card-green-border-bottom: #0ec37e66;
+    --fun-menu-shadow-inner-top: #ffffff47;
+    --fun-menu-shadow-inner-glow: #74fdff29;
+    --fun-menu-shadow-drop: #00000080;
+    --fun-menu-shadow-outer-glow: #2ad7dc26;
+    --fun-menu-icon-shadow-color: #00141b8c;
+    --fun-menu-notice-background: #001723b2;
+    --fun-menu-max-width: 400px;
+
+    --vip-progress-ring-start: #00202f;
+    --vip-progress-ring-vip-2-end: #4bff4b;
+    --vip-progress-ring-vip-2-glow: #4bff4b99;
+    --vip-progress-ring-vip-3-end: #02d1fc;
+    --vip-progress-ring-vip-3-glow: #02d1fc99;
+    --vip-progress-ring-vip-4-end: #b026ff;
+    --vip-progress-ring-vip-4-glow: #b026ff99;
+    --vip-progress-ring-vip-5-end: #f9dd5e;
+    --vip-progress-ring-vip-5-glow: #f9dd5e99;
+    --vip-progress-ring-vip-6-end: #e8ecd7;
+    --vip-progress-ring-vip-6-glow: #e8ecd799;
+
+    --nav-bottom-menu-background-shade-edge: #041a2400;
+    --nav-bottom-menu-background-shade-center: #041a24;
+    --nav-bottom-menu-border-edge: #74fdff24;
+    --nav-bottom-menu-border-side: #74fdff80;
+    --nav-bottom-menu-border-gold: #dfb865e5;
+    --nav-bottom-menu-border-gold-highlight: #ffe4a3;
+    --nav-bottom-menu-tab-background-active-start: #9dffff80;
+    --nav-bottom-menu-tab-background-active-mid: #74fdff3d;
+    --nav-bottom-menu-tab-background-active-end: #74fdff14;
+    --nav-bottom-menu-shadow-drop: #00000040;
+    --nav-bottom-menu-button-right-shadow-drop: #00101699;
+    --nav-bottom-menu-button-right-shadow-glow: #74fdff4d;
+    --nav-bottom-menu-scrim-100: #000e17;
+    --nav-bottom-menu-scrim-80: #000e17cc;
+    --nav-bottom-menu-scrim-40: #000e1766;
+    --nav-bottom-menu-scrim-0: #000e1700;
+    --nav-bottom-menu-radius: 10px;
+    --nav-bottom-menu-tab-radius: 8px;
+    --nav-bottom-menu-button-size: 64px;
+    --nav-bottom-menu-button-left-radius: 10px;
+    --nav-side-menu-max-width: 320px;
+    --bage-shadow-inner: #ffffff99;
+    --bage-shadow-glow: #ffc2338c;
+
+    --bage-label-background: #4587f2b2;
+    --bage-label-border: #4587f2;
+
+    /* Not Figma variables yet: values taken from the V3 frames. */
+    --mobile-overlay: rgba(0, 11, 15, 0.5);
+    --mobile-header-height: 56px;
+    --mobile-navigation-height: 92px;
+    --mobile-navigation-side-gap: 8px;
+    --mobile-account-drawer-width: 380px;
+    --mobile-sheet-handle: #5b7380;
+  }
+
+  @media (min-width: 470px) {
+    :root {
+      --mobile-navigation-side-gap: 16px;
+    }
+  }
+}
+
+/* The bottom menu floats over the page: keep the end of the page reachable. */
+@media (max-width: 767px) {
+  body:has([data-mobile-navigation-v3]) #main-layout {
+    padding-bottom: calc(var(--mobile-navigation-height) + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has([data-mobile-navigation-v3]) #winnings-run-line {
+    margin-bottom: calc(var(--mobile-navigation-height) + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has([data-mobile-navigation-v3]):has(#winnings-run-line) #main-layout {
+    padding-bottom: 0;
+  }
+
+  body:has([data-mobile-navigation-v3]) .woot-widget-bubble {
+    bottom: calc(var(--mobile-navigation-height) + 8px);
+  }
+}

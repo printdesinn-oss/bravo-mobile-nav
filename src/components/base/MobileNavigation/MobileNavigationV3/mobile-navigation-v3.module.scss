@@ -1,0 +1,122 @@
+@mixin gold-surface($width) {
+  border: $width solid transparent;
+  background:
+    linear-gradient(
+        180deg,
+        var(--nav-bottom-menu-background-shade-edge) 8%,
+        var(--nav-bottom-menu-background-shade-center) 50%,
+        var(--nav-bottom-menu-background-shade-edge) 92%
+      )
+      padding-box,
+    linear-gradient(var(--nav-bottom-menu-background), var(--nav-bottom-menu-background)) padding-box,
+    linear-gradient(
+        90deg,
+        var(--nav-bottom-menu-border-edge),
+        var(--nav-bottom-menu-border-side) 30%,
+        var(--nav-bottom-menu-border-gold) 42%,
+        var(--nav-bottom-menu-border-gold-highlight) 50%,
+        var(--nav-bottom-menu-border-gold) 58%,
+        var(--nav-bottom-menu-border-side) 70%,
+        var(--nav-bottom-menu-border-edge)
+      )
+      border-box;
+}
+
+.mobile-navigation {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--dropdown-z-index);
+  pointer-events: none;
+
+  // The hub opens from the coin, so the bar stays above the scrim.
+  &--raised {
+    z-index: calc(var(--modal-z-index) + 1);
+  }
+
+  &--edit-mode {
+    position: relative;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: calc(var(--mobile-navigation-height) + env(safe-area-inset-bottom, 0px));
+    padding: 20px var(--mobile-navigation-side-gap) calc(8px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(
+      0deg,
+      var(--nav-bottom-menu-scrim-100),
+      var(--nav-bottom-menu-scrim-80) 67%,
+      var(--nav-bottom-menu-scrim-40) 80%,
+      var(--nav-bottom-menu-scrim-0)
+    );
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+
+    > * {
+      pointer-events: auto;
+    }
+  }
+
+  &__cover {
+    @include gold-surface(1px);
+
+    flex-shrink: 0;
+    width: var(--nav-bottom-menu-button-size);
+    height: var(--nav-bottom-menu-button-size);
+    overflow: hidden;
+    border-radius: var(--nav-bottom-menu-button-left-radius);
+    box-shadow: 0 4px 16px var(--nav-bottom-menu-shadow-drop);
+    transition: transform 0.16s ease-out;
+
+    &:active {
+      transform: scale(0.94);
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__bar {
+    @include gold-surface(0.5px);
+
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    height: 56px;
+    padding: 4px;
+    border-radius: var(--nav-bottom-menu-radius);
+    box-shadow: 0 4px 16px var(--nav-bottom-menu-shadow-drop);
+  }
+
+  &__pill {
+    position: absolute;
+    top: 3.5px;
+    left: 0;
+    height: 48px;
+    border-radius: var(--nav-bottom-menu-tab-radius);
+    opacity: 0;
+    background: radial-gradient(
+      62% 70% at 50% 50%,
+      var(--nav-bottom-menu-tab-background-active-start),
+      var(--nav-bottom-menu-tab-background-active-mid) 55%,
+      var(--nav-bottom-menu-tab-background-active-end)
+    );
+    pointer-events: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .mobile-navigation:not(.mobile-navigation--edit-mode) {
+    display: none;
+  }
+}

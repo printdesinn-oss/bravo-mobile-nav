@@ -1,0 +1,31 @@
+.bage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--bage-background-primary);
+  box-shadow:
+    inset 0 1px 1px var(--bage-shadow-inner),
+    0 0 6px var(--bage-shadow-glow);
+  color: var(--bage-text-primary);
+  font-family: var(--font-1);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+
+  &--label {
+    height: auto;
+    padding: 2px 6px;
+    border: 1px solid var(--bage-label-border);
+    background: var(--bage-label-background);
+    box-shadow: 0 0 6px var(--bage-label-border);
+    color: var(--text-heading-main);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 12px;
+  }
+}

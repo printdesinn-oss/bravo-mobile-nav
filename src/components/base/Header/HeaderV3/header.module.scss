@@ -1,0 +1,16 @@
+.mobile,
+.desktop {
+  display: contents;
+}
+
+@media (max-width: 767px) {
+  .desktop {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .mobile {
+    display: none;
+  }
+}

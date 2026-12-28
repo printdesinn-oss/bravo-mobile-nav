@@ -1,0 +1,52 @@
+.navigation-tab {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: 48px;
+  border-radius: var(--nav-bottom-menu-tab-radius);
+  color: var(--nav-bottom-menu-tab-text-default);
+  touch-action: manipulation;
+  transition: color 0.2s;
+
+  &--active {
+    color: var(--nav-bottom-menu-tab-text-active);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--nav-bottom-menu-border-side);
+    outline-offset: -2px;
+  }
+
+  &:active &__icon {
+    transform: scale(0.94);
+    transition: transform 0.1s ease-out;
+  }
+
+  &__icon {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    transition: transform 0.16s ease-out;
+  }
+
+  &__bage {
+    position: absolute;
+    top: -4px;
+    left: 16px;
+  }
+
+  &__text {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

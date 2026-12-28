@@ -1,0 +1,107 @@
+.level-card {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 24px;
+  height: 108px;
+  padding: 10px;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--fun-menu-level-card-border);
+  border-radius: 10px;
+  background: var(--semantic-surface-s1);
+
+  // Both glows have 40% opacity in the design.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.4;
+    background:
+      radial-gradient(
+        174px 166px at 93% -42px,
+        var(--fun-menu-level-card-background-glow-green-start),
+        var(--fun-menu-level-card-background-glow-green-end)
+      ),
+      linear-gradient(
+        180deg,
+        var(--fun-menu-level-card-background-glow-blue-start) -117%,
+        var(--fun-menu-level-card-background-glow-blue-end) 78%
+      );
+  }
+
+  &__emblem {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+  }
+
+  &__ring {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    fill: none;
+  }
+
+  &__track,
+  &__arc {
+    stroke-width: 6;
+  }
+
+  &__track {
+    stroke: var(--fun-menu-level-card-ring-track);
+  }
+
+  &__arc {
+    stroke-dasharray: var(--ring-progress) 100;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: 44px 44px;
+  }
+
+  &__bead {
+    fill: var(--ring-end);
+    transform: rotate(calc(var(--ring-progress) * 3.6deg));
+    transform-origin: 44px 44px;
+    filter: drop-shadow(0 0 5px var(--ring-glow));
+  }
+
+  &__image {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 8px var(--fun-menu-level-card-emblem-shadow-color));
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__label {
+    color: var(--text-body-secondary);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  &__name {
+    margin-bottom: 4px;
+    overflow: hidden;
+    color: var(--text-heading-main);
+    font-family: var(--font-2);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

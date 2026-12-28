@@ -1,0 +1,358 @@
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index 32ae9ff..a236164 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -11,6 +11,7 @@ import { CookieName, ThemeTypes } from "@/enums";
+ import { buildPublicEnvScript, isRuntimePublicEnvEnabled, PUBLIC_ENV_SCRIPT_ID, publicEnv } from "@/lib/public-env";
+ import "react-toastify/dist/ReactToastify.css";
+ import "./styles.scss";
++import "./mobile-nav-tokens.css";
+ import RootProviders from "@/providers/RootProviders";
+ import { ThemeTypeProvider } from "@/providers/ThemeTypeProvider";
+ import { fetchThemeSettings } from "@/services/theme-settings";
+@@ -25,7 +26,7 @@ import { buildUnsupportedBrowserGuardScript, resolveUnsupportedBrowserSettings }
+ 
+ const instrumentSans = Instrument_Sans({
+   subsets: ["latin"],
+-  weight: ["400", "700"],
++  weight: ["400", "500", "600", "700"],
+   display: "swap",
+   variable: "--font-1"
+ });
+diff --git a/src/components/base/Header/Header.tsx b/src/components/base/Header/Header.tsx
+index 258776a..e5488c0 100644
+--- a/src/components/base/Header/Header.tsx
++++ b/src/components/base/Header/Header.tsx
+@@ -6,12 +6,14 @@ import type { THeaderVersionId } from "@/config/global-components/GlobalHeader/v
+ import { useIsGlobalComponentVisible } from "@/config/hooks/useIsGlobalComponentVisible";
+ import HeaderV1 from "./HeaderV1";
+ import HeaderV2 from "./HeaderV2";
++import HeaderV3 from "./HeaderV3";
+ import { useHeaderVersion } from "./hooks/useHeaderVersion";
+ import type { THeaderVersionProps } from "./types";
+ 
+ const HEADER_COMPONENTS: Record<THeaderVersionId, ComponentType<THeaderVersionProps>> = {
+   HeaderV1,
+-  HeaderV2
++  HeaderV2,
++  HeaderV3
+ };
+ 
+ /**
+diff --git a/src/components/base/Header/hooks/useHeaderVersion.ts b/src/components/base/Header/hooks/useHeaderVersion.ts
+index a1488c0..5ac3680 100644
+--- a/src/components/base/Header/hooks/useHeaderVersion.ts
++++ b/src/components/base/Header/hooks/useHeaderVersion.ts
+@@ -24,9 +24,12 @@ export const useHeaderVersion = (): THeaderVersionState => {
+     fallbackId: DEFAULT_HEADER_VERSION_ID
+   });
+ 
++  // V3 is a mobile layout of V2 and has no settings of its own.
++  const settingsVersion: THeaderVersionId = headerVersion === "HeaderV3" ? "HeaderV2" : headerVersion;
++
+   return {
+     headerVersion,
+     isHeaderV1: headerVersion === HEADER_V1_ID,
+-    activeHeaderSettings: header?.[headerVersion]
++    activeHeaderSettings: header?.[settingsVersion]
+   };
+ };
+diff --git a/src/components/base/MobileNavigation/MobileNavigation.tsx b/src/components/base/MobileNavigation/MobileNavigation.tsx
+index d0ec61b..5ae933f 100644
+--- a/src/components/base/MobileNavigation/MobileNavigation.tsx
++++ b/src/components/base/MobileNavigation/MobileNavigation.tsx
+@@ -1,12 +1,14 @@
+ "use client";
+ 
+ import clsx from "clsx";
++import { MobileNavigationVersion } from "@/enums/mobile-nav.enums";
+ import { useAppMediaQuery } from "@/hooks/useAppMediaQuery";
+ import { useLoginUrl } from "@/hooks/useLoginUrl";
+ import { useUserDetails } from "@/hooks/useUserDetails";
+ import { useGlobalConfig } from "@/providers/GlobalConfigProvider";
+ import ConditionalNavItem from "./components/ConditionalNavItem";
+ import MobileNavigationAuthSlot from "./components/MobileNavigationAuthSlot";
++import MobileNavigationV3 from "./MobileNavigationV3";
+ import styles from "./mobile-navigation.module.scss";
+ 
+ const MobileNavigation = () => {
+@@ -19,6 +21,10 @@ const MobileNavigation = () => {
+   const isAuthedUser = editMode ? isUserLoggedInProps : isUserLoggedIn;
+   const isAuthSlotLoading = isLoading && !editMode;
+ 
++  if (mobileNavigation?.version === MobileNavigationVersion.V3) {
++    return <MobileNavigationV3 />;
++  }
++
+   const hideOnDesktop = isDesktopOrLaptop && !editMode;
+ 
+   if (hideOnDesktop) {
+diff --git a/src/components/base/Sidebar/Sidebar.tsx b/src/components/base/Sidebar/Sidebar.tsx
+index 0f08699..cc86b5b 100644
+--- a/src/components/base/Sidebar/Sidebar.tsx
++++ b/src/components/base/Sidebar/Sidebar.tsx
+@@ -7,6 +7,7 @@ import { useIsGlobalComponentVisible } from "@/config/hooks/useIsGlobalComponent
+ import { useSidebarVersion } from "./hooks/useSidebarVersion";
+ import SidebarV1 from "./SidebarV1";
+ import SidebarV2 from "./SidebarV2";
++import SidebarV3 from "./SidebarV3";
+ 
+ type TSidebarProps = {
+   className?: string;
+@@ -14,7 +15,8 @@ type TSidebarProps = {
+ 
+ const SIDEBAR_COMPONENTS: Record<TSidebarVersionId, ComponentType> = {
+   SidebarV1,
+-  SidebarV2
++  SidebarV2,
++  SidebarV3
+ };
+ 
+ const Sidebar = ({ className }: TSidebarProps) => {
+diff --git a/src/config/global-components/GlobalHeader/GlobalHeader.config.tsx b/src/config/global-components/GlobalHeader/GlobalHeader.config.tsx
+index f25f4a5..2c2dcbc 100644
+--- a/src/config/global-components/GlobalHeader/GlobalHeader.config.tsx
++++ b/src/config/global-components/GlobalHeader/GlobalHeader.config.tsx
+@@ -1,19 +1,27 @@
+ import type { ComponentConfig, Fields } from "@puckeditor/core";
+ import Header from "@/components/base/Header";
+ import { createVersionedComponentParts } from "@/config/utils/versioned-component";
++import { withBaseVersionFields } from "@/config/utils/withBaseVersionFields";
+ import { GlobalConfigProvider } from "@/providers/GlobalConfigProvider";
+ import { GlobalHeaderConfig as GlobalHeaderV1Config } from "./GlobalHeaderV1";
+ import { GlobalHeaderConfig as GlobalHeaderV2Config } from "./GlobalHeaderV2";
++import { GlobalHeaderConfig as GlobalHeaderV3Config } from "./GlobalHeaderV3";
+ import type { THeaderProps } from "./types";
+ import { DEFAULT_HEADER_VERSION_ID } from "./versions";
+ 
+-export const HEADER_VERSIONS = [GlobalHeaderV1Config, GlobalHeaderV2Config] as const;
++export const HEADER_VERSIONS = [GlobalHeaderV1Config, GlobalHeaderV2Config, GlobalHeaderV3Config] as const;
+ 
+-const { fields, resolveFields, defaultProps } = createVersionedComponentParts({
++const { fields, resolveFields: resolveVersionFields, defaultProps } = createVersionedComponentParts({
+   versions: HEADER_VERSIONS,
+   defaultVersionId: DEFAULT_HEADER_VERSION_ID
+ });
+ 
++const resolveFields = withBaseVersionFields({
++  resolveFields: resolveVersionFields,
++  versionId: "HeaderV3",
++  baseVersionId: "HeaderV2"
++});
++
+ export const GlobalHeaderConfig: ComponentConfig<THeaderProps> = {
+   label: "Header",
+   fields: fields as Fields<THeaderProps>,
+diff --git a/src/config/global-components/GlobalHeader/versions.ts b/src/config/global-components/GlobalHeader/versions.ts
+index c4093f8..b7bd984 100644
+--- a/src/config/global-components/GlobalHeader/versions.ts
++++ b/src/config/global-components/GlobalHeader/versions.ts
+@@ -8,5 +8,6 @@ export const DEFAULT_HEADER_VERSION_ID: THeaderVersionId = "HeaderV1";
+ 
+ export const HEADER_VERSION_IDS: Record<THeaderVersionId, true> = {
+   HeaderV1: true,
+-  HeaderV2: true
++  HeaderV2: true,
++  HeaderV3: true
+ };
+diff --git a/src/config/global-components/GlobalMobileNavigation.config.tsx b/src/config/global-components/GlobalMobileNavigation.config.tsx
+index 4bd9a91..99d1fe7 100644
+--- a/src/config/global-components/GlobalMobileNavigation.config.tsx
++++ b/src/config/global-components/GlobalMobileNavigation.config.tsx
+@@ -1,17 +1,26 @@
+ import { ComponentConfig } from "@puckeditor/core";
+ import MobileNavigation from "@/components/base/MobileNavigation";
+ import { ToggleType } from "@/enums";
++import { MobileNavigationVersion } from "@/enums/mobile-nav.enums";
+ import { GlobalConfigProvider } from "@/providers/GlobalConfigProvider";
+ import { DEFAULT_VISIBILITY_LISTS } from "../constants";
+ import { FieldTypes } from "../enums";
+ import { createImageSelectorField } from "../fields/image-selector-field";
+ import { createTranslatableTextField } from "../fields/translatable-text-field";
+ import { createVisibilityListsField } from "../fields/visibility-lists-field";
++import {
++  createMobileNavigationV3Fields,
++  MOBILE_NAVIGATION_V3_DEFAULTS,
++  mobileNavigationVersionField,
++  resolveMobileNavigationFields,
++  resolveMobileNavigationProps
++} from "./GlobalMobileNavigationV3";
+ import { TGlobalMobileNavigationProps } from "./types";
+ 
+ export const GlobalMobileNavigationConfig: ComponentConfig<TGlobalMobileNavigationProps> = {
+   label: "Mobile navigation",
+   fields: {
++    version: mobileNavigationVersionField,
+     isUserLoggedIn: {
+       type: FieldTypes.Radio,
+       label: "User auth status",
+@@ -80,9 +89,14 @@ export const GlobalMobileNavigationConfig: ComponentConfig<TGlobalMobileNavigati
+         }
+       },
+       getItemSummary: ({ text }, index: number) => text || `Navigation item ${index + 1}`
+-    }
++    },
++    MobileNavigationV3: createMobileNavigationV3Fields()
+   },
++  resolveFields: ({ props }, { fields }) => resolveMobileNavigationFields(props, fields),
++  resolveData: ({ props }) => ({ props: resolveMobileNavigationProps(props) }),
+   defaultProps: {
++    version: MobileNavigationVersion.V1,
++    MobileNavigationV3: MOBILE_NAVIGATION_V3_DEFAULTS,
+     buttonName: "Sign in",
+     isUserLoggedIn: false
+   },
+diff --git a/src/config/global-components/GlobalSideMenu/GlobalSideMenu.config.tsx b/src/config/global-components/GlobalSideMenu/GlobalSideMenu.config.tsx
+index 8cbd6c2..b21ef0f 100644
+--- a/src/config/global-components/GlobalSideMenu/GlobalSideMenu.config.tsx
++++ b/src/config/global-components/GlobalSideMenu/GlobalSideMenu.config.tsx
+@@ -1,19 +1,27 @@
+ import type { ComponentConfig, Fields } from "@puckeditor/core";
+ import Sidebar from "@/components/base/Sidebar";
+ import { createVersionedComponentParts } from "@/config/utils/versioned-component";
++import { withBaseVersionFields } from "@/config/utils/withBaseVersionFields";
+ import { GlobalConfigProvider } from "@/providers/GlobalConfigProvider";
+ import { GlobalSideMenuConfig as GlobalSideMenuV1Config } from "./GlobalSideMenuV1";
+ import { GlobalSideMenuConfig as GlobalSideMenuV2Config } from "./GlobalSideMenuV2";
++import { GlobalSideMenuConfig as GlobalSideMenuV3Config } from "./GlobalSideMenuV3";
+ import type { TSidebarProps } from "./types";
+ import { DEFAULT_SIDEBAR_VERSION_ID } from "./versions";
+ 
+-export const SIDEBAR_VERSIONS = [GlobalSideMenuV1Config, GlobalSideMenuV2Config] as const;
++export const SIDEBAR_VERSIONS = [GlobalSideMenuV1Config, GlobalSideMenuV2Config, GlobalSideMenuV3Config] as const;
+ 
+-const { fields, resolveFields, defaultProps } = createVersionedComponentParts({
++const { fields, resolveFields: resolveVersionFields, defaultProps } = createVersionedComponentParts({
+   versions: SIDEBAR_VERSIONS,
+   defaultVersionId: DEFAULT_SIDEBAR_VERSION_ID
+ });
+ 
++const resolveFields = withBaseVersionFields({
++  resolveFields: resolveVersionFields,
++  versionId: "SidebarV3",
++  baseVersionId: "SidebarV2"
++});
++
+ export const GlobalSideMenuConfig: ComponentConfig<TSidebarProps> = {
+   label: "Side menu",
+   fields: fields as Fields<TSidebarProps>,
+diff --git a/src/config/global-components/GlobalSideMenu/versions.ts b/src/config/global-components/GlobalSideMenu/versions.ts
+index f08097d..f8921e0 100644
+--- a/src/config/global-components/GlobalSideMenu/versions.ts
++++ b/src/config/global-components/GlobalSideMenu/versions.ts
+@@ -8,5 +8,6 @@ export const DEFAULT_SIDEBAR_VERSION_ID: TSidebarVersionId = "SidebarV1";
+ 
+ export const SIDEBAR_VERSION_IDS: Record<TSidebarVersionId, true> = {
+   SidebarV1: true,
+-  SidebarV2: true
++  SidebarV2: true,
++  SidebarV3: true
+ };
+diff --git a/src/config/global-components/types.ts b/src/config/global-components/types.ts
+index 858adf0..3d8756d 100644
+--- a/src/config/global-components/types.ts
++++ b/src/config/global-components/types.ts
+@@ -15,6 +15,7 @@ import {
+ } from "@/enums";
+ import { TImageFieldValue, TUploadedAsset } from "@/types/asset.types";
+ import { TBrandIconAssets } from "@/types/brand-icons.types";
++import type { TMobileNavigationV3Props } from "@/types/mobile-navigation.types";
+ import { TSliderNavigationLabels } from "@/types/ui.types";
+ 
+ export type TSplitBalanceSettings = {
+@@ -57,7 +58,7 @@ export type TGlobalMobileNavigationItem = TTargetedConfig & {
+   toggleType: ToggleType;
+ };
+ 
+-export type TGlobalMobileNavigationProps = {
++export type TGlobalMobileNavigationProps = TMobileNavigationV3Props & {
+   navigationItems?: TGlobalMobileNavigationItem[];
+   buttonName: string;
+   editMode?: boolean;
+diff --git a/src/lib/redux/features/modals/modalsSlice.ts b/src/lib/redux/features/modals/modalsSlice.ts
+index 68c7497..e38540d 100644
+--- a/src/lib/redux/features/modals/modalsSlice.ts
++++ b/src/lib/redux/features/modals/modalsSlice.ts
+@@ -14,6 +14,7 @@ export type TModalsState = {
+   isLanguageMenuOpen: boolean;
+   languageMenuSource: LanguageSwitcherSource | null;
+   isLuckyPopupOpen: boolean;
++  isFunMenuOpen: boolean;
+ };
+ 
+ const initialState: TModalsState = {
+@@ -28,7 +29,8 @@ const initialState: TModalsState = {
+   isLogoutConfirmationOpen: false,
+   isLanguageMenuOpen: false,
+   languageMenuSource: null,
+-  isLuckyPopupOpen: false
++  isLuckyPopupOpen: false,
++  isFunMenuOpen: false
+ };
+ 
+ export const modalsSlice = createSlice({
+@@ -97,6 +99,9 @@ export const modalsSlice = createSlice({
+     },
+     closeLuckyPopup: (state) => {
+       state.isLuckyPopupOpen = false;
++    },
++    setFunMenuOpen: (state, action: PayloadAction<boolean>) => {
++      state.isFunMenuOpen = action.payload;
+     }
+   }
+ });
+@@ -119,7 +124,8 @@ export const {
+   toggleLanguageMenu,
+   closeLanguageMenu,
+   openLuckyPopup,
+-  closeLuckyPopup
++  closeLuckyPopup,
++  setFunMenuOpen
+ } = modalsSlice.actions;
+ 
+ export default modalsSlice.reducer;
+diff --git a/src/lib/redux/features/modals/selectors.ts b/src/lib/redux/features/modals/selectors.ts
+index 45906bb..5407cf1 100644
+--- a/src/lib/redux/features/modals/selectors.ts
++++ b/src/lib/redux/features/modals/selectors.ts
+@@ -12,3 +12,4 @@ export const selectIsLogoutConfirmationOpen = (state: RootState) => state.modals
+ export const selectIsLanguageMenuOpen = (state: RootState) => state.modals.isLanguageMenuOpen;
+ export const selectLanguageMenuSource = (state: RootState) => state.modals.languageMenuSource;
+ export const selectIsLuckyPopupOpen = (state: RootState) => state.modals.isLuckyPopupOpen;
++export const selectIsFunMenuOpen = (state: RootState) => state.modals.isFunMenuOpen;
+diff --git a/src/lib/telemetry/enums.ts b/src/lib/telemetry/enums.ts
+index af8e116..e90b0f6 100644
+--- a/src/lib/telemetry/enums.ts
++++ b/src/lib/telemetry/enums.ts
+@@ -68,6 +68,12 @@ export enum TelemetryEventType {
+   LanguageMenuOpen = "language_menu_open",
+   LanguageMenuClose = "language_menu_close",
+   LanguageSelect = "language_select",
++  FunMenuOpen = "fun_menu_open",
++  FunMenuClose = "fun_menu_close",
++  FunMenuItemClick = "fun_menu_item_click",
++  FunMenuPopupOpen = "fun_menu_popup_open",
++  FunMenuPopupClose = "fun_menu_popup_close",
++  MobileNavigationCoverClick = "mobile_navigation_cover_click",
+   BalanceMenuOpen = "balance_menu_open",
+   BalanceMenuClose = "balance_menu_close",
+   SidebarAccentCardClick = "sidebar_accent_card_click",
+@@ -572,6 +578,8 @@ export enum TelemetryScreenNames {
+   SidebarAccentPopup = "sidebar_accent_popup",
+   CustomerInboxDrawer = "customer_inbox_drawer",
+   LanguageMenu = "language_menu",
++  FunMenu = "fun_menu",
++  MobileNavigation = "mobile_navigation",
+   BalanceMenu = "balance_menu",
+   LuckyButton = "lucky_button",
+   LuckyPopup = "lucky_popup"
+@@ -590,7 +598,8 @@ export enum SidebarAccentMenuSource {
+ 
+ export enum LanguageSwitcherSource {
+   Header = "header",
+-  Footer = "footer"
++  Footer = "footer",
++  Sidebar = "sidebar"
+ }
+ 
+ export enum ReferralPageSource {

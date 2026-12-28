@@ -1,0 +1,30 @@
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 4px 8px;
+  border-radius: var(--border-radius-md);
+  color: var(--context-menu-item-text-default);
+  font-size: 12px;
+  line-height: 18px;
+
+  img {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  small {
+    display: block;
+    color: var(--text-body-secondary);
+    font-size: 10px;
+    line-height: 16px;
+  }
+}
+
+.active {
+  background: var(--context-menu-item-background-active);
+}

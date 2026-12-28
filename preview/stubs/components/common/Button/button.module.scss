@@ -1,0 +1,52 @@
+@layer button {
+  .button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    border: 1px solid transparent;
+    font-family: var(--font-2);
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .base {
+    width: auto;
+    padding: 0;
+  }
+
+  .small {
+    height: 36px;
+    min-width: 88px;
+    padding: 0 16px;
+    border-radius: var(--border-radius-md);
+    font-size: 14px;
+  }
+
+  .medium {
+    height: 40px;
+    min-width: 104px;
+    padding: 0 16px;
+    border-radius: var(--border-radius-mdx);
+    font-size: 16px;
+  }
+
+  .primary.brand {
+    border-color: var(--button-color-primary-brand-border-default);
+    background: var(--button-color-primary-brand-background-default);
+    box-shadow: var(--button-color-primary-brand-shadow-default);
+    color: var(--button-color-primary-brand-text-default);
+  }
+
+  .primary.success {
+    border-color: var(--button-color-primary-success-border-default);
+    background: var(--button-color-primary-success-background-default);
+    color: var(--button-color-primary-success-text-default);
+  }
+
+  .outline.brand {
+    border-color: var(--button-color-outline-brand-border-default);
+    color: var(--button-color-outline-brand-text-default);
+  }
+}

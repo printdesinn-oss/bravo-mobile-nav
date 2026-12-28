@@ -1,0 +1,75 @@
+.mobile-sidebar {
+  &__head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    height: 60px;
+    padding: 0 12px 0 8px;
+  }
+
+  &__close {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    color: var(--text-body-secondary);
+
+    svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--divider-main);
+      outline-offset: -2px;
+    }
+  }
+
+  .mobile-sidebar__logo {
+    width: auto;
+    max-width: 92px;
+    max-height: 32px;
+  }
+
+  &__language {
+    margin-left: auto;
+  }
+
+  &__scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding: 16px 8px calc(20px + env(safe-area-inset-bottom, 0px));
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    background: var(--sidebar-theme) bottom / contain no-repeat;
+    scrollbar-width: none;
+    touch-action: pan-y;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__search {
+    margin-bottom: 8px;
+
+    > button {
+      height: 44px;
+      padding: 0 16px;
+    }
+  }
+
+  // Sidebar V2 shows four tiles in a row on a phone, V3 shows three.
+  &__categories [data-testid="sidebar-categories-grid"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  &__scroll [data-testid="sidebar-standard-menu"] {
+    margin-top: 8px;
+  }
+}

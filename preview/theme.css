@@ -1,0 +1,54 @@
+/* The part of the Bravo theme that this code reads. The site loads the full theme file. */
+:root {
+  --bage-background-primary: linear-gradient(180deg, #ffc107 0%, #df8600 100%);
+  --bage-text-primary: #000b0f;
+  --border-radius-md: 8px;
+  --border-radius-mdx: 12px;
+  --border-radius-xl: 16px;
+  --button-color-outline-brand-border-default: #a37344;
+  --button-color-outline-brand-text-default: #e3a866;
+  --button-color-primary-brand-background-default: linear-gradient(161.5deg, #efb67d 11.24%, #a37344 76.15%);
+  --button-color-primary-brand-border-default: rgba(255, 255, 255, 0.2);
+  --button-color-primary-brand-shadow-default:
+    0 2px 8px rgba(163, 115, 68, 0.6), inset 0 -2px 2px #73502c, inset 0 2px 2px rgba(255, 255, 255, 0.3);
+  --button-color-primary-brand-text-default: #fff8f1;
+  --button-color-primary-success-background-default: linear-gradient(161.5deg, #47e174 11.24%, #15b946 76.15%);
+  --button-color-primary-success-border-default: rgba(255, 255, 255, 0.2);
+  --button-color-primary-success-text-default: #f0fdf3;
+  --context-menu-item-background-active: #004057;
+  --context-menu-item-text-default: #ffffff;
+  --divider-main: #005878;
+  --divider-secondary: #002a3c;
+  --dropdown-z-index: 5;
+  --effect-medium: 0 4px 16.4px 0 #00000040;
+  --font-1: "Instrument Sans", sans-serif;
+  --font-2: "Poppins", sans-serif;
+  --game-category-slider-item-background-default: radial-gradient(60% 60% at 50% 0%, #05394c 0%, #00202f 100%);
+  --game-category-slider-item-border-default: #003f56;
+  --game-category-slider-item-text-default: rgba(255, 255, 255, 0.6);
+  --header-background: #001723;
+  --header-border: #00202f;
+  --input-trailing-status-error: #ff5050;
+  --input-trailing-status-success: #0fffac;
+  --modal-background: #00202f;
+  --modal-border: #002a3c;
+  --modal-z-index: 12;
+  --nav-bottom-menu-background: #001723;
+  --nav-bottom-menu-tab-text-active: #fff;
+  --nav-bottom-menu-tab-text-default: #aeb0b3;
+  --nav-side-menu-background: #001723;
+  --nav-side-menu-item-background-active: linear-gradient(89deg, #004057 1.49%, #001723 49.42%);
+  --nav-side-menu-item-background-default: #001723;
+  --nav-side-menu-item-text-active: rgba(255, 255, 255, 0.9);
+  --nav-side-menu-item-text-default: rgba(255, 255, 255, 0.7);
+  --nav-side-menu-title: rgba(255, 255, 255, 0.3);
+  --search-input-background-default: #00202f;
+  --search-input-placeholder-default: #aeb0b3;
+  --semantic-surface-s1: #001723;
+  --semantic-surface-s2: #00202f;
+  --semantic-surface-s3: #002a3c;
+  --text-body-main: #ffffff;
+  --text-body-secondary: #aeb0b3;
+  --text-heading-main: #ffffff;
+  --text-link: #d79a60;
+}
