@@ -2,13 +2,13 @@ import { MouseEvent } from "react";
 import clsx from "clsx";
 import Bage from "@/components/common/Bage";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
+import TickerLabel from "@/components/common/TickerLabel";
 import { BageLabelType, FunMenuCardTone } from "@/enums/mobile-nav.enums";
 import type { TFunMenuMarks, TFunMenuNode } from "@/types/mobile-navigation.types";
 import { toTestIdSlug } from "@/utils/toTestIdSlug";
 import type { TFunMenuRowView } from "../../helpers";
 import FunMenuAction from "../FunMenuAction";
 import FunMenuNotification from "../FunMenuNotification";
-import TickerLabel from "../TickerLabel";
 import styles from "./fun-menu-row.module.scss";
 
 type TFunMenuRowProps = {

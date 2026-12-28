@@ -14,7 +14,7 @@
 
   // GSAP turns the body: no CSS transition on it.
   &__body {
-    @include gold-surface(1px);
+    @include gold-surface;
 
     position: relative;
     display: block;
@@ -23,6 +23,10 @@
     overflow: hidden;
     border-radius: inherit;
     box-shadow: 0 4px 16px var(--nav-bottom-menu-shadow-drop);
+
+    &::after {
+      @include gold-border(1px, var(--nav-bottom-menu-button-left-radius));
+    }
 
     img {
       width: 100%;

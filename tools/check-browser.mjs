@@ -90,6 +90,42 @@ const checkHandOver = async (page, name) => {
   check(`${name}: the page stays dark during the hand-over`, dims.every((dim) => Math.abs(dim - 1) < 0.01), `${Math.min(...dims)} ${Math.max(...dims)}`);
 };
 
+const checkTabTicker = async (width) => {
+  const page = await open({ width, query: "&rows=all" });
+  const getTabs = () =>
+    byId(page, "mobile-navigation").locator("[data-testid^='mobile-navigation-item']").evaluateAll((tabs) =>
+      tabs.map((tab) => {
+        const track = tab.querySelector("[class*='ticker-label__track']");
+        const [box, label] = [tab, track.parentElement].map((node) => node.getBoundingClientRect());
+
+        return {
+          x: new DOMMatrix(getComputedStyle(track).transform).m41,
+          isInside: label.left >= box.left && label.right <= box.right,
+          center: (label.left + label.right - box.left - box.right) / 2,
+          height: label.height
+        };
+      })
+    );
+
+  await page.waitForTimeout(2500);
+
+  const before = await getTabs();
+
+  await shot(page, `${width}-tab-ticker`);
+  await page.waitForTimeout(500);
+
+  const after = await getTabs();
+
+  check(`${width} only the long tab text runs`, after.every(({ x }, index) => (index === 1 ? x !== before[1].x && x < 0 : x === 0)), JSON.stringify([before, after]));
+  check(`${width} tab texts stay inside their tabs, in the centre, on one line`, after.every(({ isInside, center, height }) => isInside && Math.abs(center) < 1 && height === 12), JSON.stringify(after));
+  await page.context().close();
+
+  const still = await open({ width, query: "&rows=all", reducedMotion: "reduce" });
+
+  check(`${width} reduced motion: the tab text stands still`, (await still.locator("[data-testid='mobile-navigation'] [class*='ticker-label__track']").nth(1).evaluate((node) => getComputedStyle(node).animationName)) === "none");
+  await still.context().close();
+};
+
 const checkOneMenu = async (width) => {
   const page = await open({ width });
 
@@ -309,6 +345,17 @@ const checkInteractions = async () => {
 
   const gaps = await getGaps();
 
+  const getBorder = (id, isBar) =>
+    byId(page, id).evaluate((node, isBarNode) => {
+      const target = isBarNode ? node.querySelector("[data-active]").parentElement : node.firstElementChild;
+      const { borderTopWidth, transform, opacity } = getComputedStyle(target, "::after");
+
+      return `${parseFloat(borderTopWidth) * new DOMMatrix(transform).a} ${opacity}`;
+    }, isBar);
+  const [barBorder, coverBorder] = [await getBorder("mobile-navigation", true), await getBorder("mobile-navigation-cover", false)];
+
+  check("the border of the bar is 0.5px at 70%", barBorder === "0.5 0.7", barBorder);
+  check("the border of the cover is 1px at 70%", coverBorder === "1 0.7", coverBorder);
   check("4px around the highlight and the tabs", isFour(gaps), `${gaps}`);
   await byId(page, "mobile-navigation").locator("[data-testid^='mobile-navigation-item']").first().click();
   await settle(page);
@@ -526,7 +573,7 @@ const checkAttention = async () => {
 
           list.push(parseFloat(menu ? getComputedStyle(menu).getPropertyValue("--fun-menu-border-turn") : "0"));
 
-          if (performance.now() - startedAt < 2000) {
+          if (performance.now() - startedAt < 2700) {
             requestAnimationFrame(step);
           } else {
             resolve(list);
@@ -552,7 +599,7 @@ const run = async (tasks) => {
   results.filter(({ reason }) => reason).forEach(({ reason }) => failures.push(String(reason).split("\n", 4).join(" ")));
 };
 
-await run([checkDesktop(), checkReducedMotion(), checkBuilder(), checkInteractions(), checkRows(360), checkRows(470), checkAttention(), checkVip(), checkNoVip(), checkRegisteredOnly()]);
+await run([checkDesktop(), checkReducedMotion(), checkBuilder(), checkInteractions(), checkRows(360), checkRows(470), checkAttention(), checkVip(), checkNoVip(), checkRegisteredOnly(), checkTabTicker(320), checkTabTicker(360)]);
 // Apart from the crowd: they count the frames of the hand-over.
 await run([checkOneMenu(360), checkOneMenu(470)]);
 

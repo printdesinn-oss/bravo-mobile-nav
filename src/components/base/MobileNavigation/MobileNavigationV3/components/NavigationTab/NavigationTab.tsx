@@ -2,6 +2,7 @@ import { MouseEvent } from "react";
 import clsx from "clsx";
 import Bage from "@/components/common/Bage";
 import ImageWithFallback from "@/components/common/ImageWithFallback";
+import TickerLabel from "@/components/common/TickerLabel";
 import { Link } from "@/i18n/routing";
 import styles from "./navigation-tab.module.scss";
 
@@ -40,7 +41,12 @@ const NavigationTab = ({ text, icon, href, count, isActive, isExpanded, testId, 
           className={styles["navigation-tab__bage"]}
         />
       </span>
-      <span className={styles["navigation-tab__text"]}>{text}</span>
+      <span className={styles["navigation-tab__text"]}>
+        <TickerLabel
+          text={text}
+          isRunning
+        />
+      </span>
     </>
   );
 

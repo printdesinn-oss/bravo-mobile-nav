@@ -40,8 +40,9 @@
   }
 
   &__bar {
+    @include gold-surface;
+
     position: relative;
-    isolation: isolate;
     display: flex;
     flex: 1;
     align-items: center;
@@ -52,16 +53,8 @@
     border-radius: var(--nav-bottom-menu-radius);
     box-shadow: 0 4px 16px var(--nav-bottom-menu-shadow-drop);
 
-    // On its own layer: screens draw the thin border as 0.5px or 1px, and it must not shift the 4px gaps.
-    &::before {
-      @include gold-surface(0.5px);
-
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      border-radius: inherit;
-      pointer-events: none;
+    &::after {
+      @include gold-border(0.5px, var(--nav-bottom-menu-radius));
     }
   }
 

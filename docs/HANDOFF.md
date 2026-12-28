@@ -2,7 +2,7 @@
 
 ## What was tested, and what was not
 
-Tested on the local stand: types, lint, 29 unit tests, and 650 browser checks in Chrome at 320, 345, 360, 390, 469, 470, 600, 767 and 768px, for a new guest, a returning guest and a player.
+Tested on the local stand: types, lint, 29 unit tests, and 658 browser checks in Chrome at 320, 345, 360, 390, 469, 470, 600, 767 and 768px, for a new guest, a returning guest and a player.
 
 **Not tested:** the code has not run inside the real site. The stand uses stubs for the site's hooks, store and shared components. The patch was checked with `git apply` against the original files at `f512bb9`, but a full type check and build of `a4c-frontend` with it were not possible. Safari and real phones were not tested either. After the move, run the site's own type check, lint, tests and build, then go through the list at the end of this document.
 
@@ -73,7 +73,7 @@ Sidebar V2 was one component for mobile and desktop. V3 gives mobile its own dra
     | 3: banner | 1 | Full width. 120px high as the first block, 96px elsewhere |
 
   - Every icon, card and banner has: visibility lists, audience, "only for registered users", name, action. An empty URL makes the item not clickable.
-  - Icons and cards also have a label (text and type 1 to 4, type 3 by default) and a notification badge. A name that does not fit runs as a ticker.
+  - Icons and cards also have a label (text and type 1 to 4, type 3 by default) and a notification badge. A name that does not fit runs as a ticker, and so does the text of a bottom menu tab.
   - Notice for a guest with an account (title with `{name}`, text with `{email}`), and the sign up button for a new guest.
 
 "Only for registered users": the item stays visible, but a new guest who presses it goes to the sign up URL, and a guest with an account goes to login.
@@ -116,7 +116,7 @@ New: `fun_menu_open`, `fun_menu_close`, `fun_menu_item_click`, `fun_menu_popup_o
 
 ## Tokens
 
-`src/app/mobile-nav-tokens.css` holds the new tokens from Figma: `--fun-menu-*`, `--nav-bottom-menu-*`, `--vip-progress-ring-*`, `--label-type-1..4-*`, and the sizes. They are in `@layer mobile-nav-tokens`, so values from the site theme win. All other colours use existing site tokens. When the theme gets the new variables, remove the colours from this file.
+`src/app/mobile-nav-tokens.css` holds the new tokens from Figma: `--fun-menu-*`, `--nav-bottom-menu-*`, `--vip-progress-ring-*`, `--label-type-1..4-*`, and the sizes. They are in `@layer mobile-nav-tokens`, so values from the site theme win. All other colours use existing site tokens. When the theme gets the new variables, remove the colours from this file. `--nav-bottom-menu-border-opacity` is the opacity of the Figma paint style `nav/bottom-menu/border`: Figma has no variable for it.
 
 ## Motion
 
@@ -125,7 +125,7 @@ Motion comes from the prototype: https://bravo-nav-prototype-production.up.railw
 - Coin flip: `FunMenuCoin/coinMotion.ts`. Fun menu entrance: `FunMenu/hubMotion.ts`. Both use GSAP, already in the site.
 - Sheets and drawers: `MobileSheet/slideMotion.ts`, with a drag to close in `useSheetDrag.ts`.
 - When a visitor comes, the cover on the left swings with a sheen (again every 5 minutes, `NavigationCover/coverMotion.ts`) and the coin hops.
-- When the Fun menu opens, the gold of its border makes one lap: CSS, through `@property`. Safari before 16.4 shows the border with no lap.
+- When the Fun menu opens, the gold of its border makes one lap in 2.1 seconds: CSS, through `@property`. Safari before 16.4 shows the border with no lap.
 - The language sheet replaces the side menu. `MobileSheet/pageLock.ts` keeps `#main-layout` inert, and `scrimMotion.ts` keeps the page dark, with no gap between the two.
 - The Fun menu stops 8px under the header. When its content does not fit, a 3px scroll bar appears on the right (`--scroll-bar-track`). iOS shows its own thin bar while the finger scrolls: Safari does not let a site style it.
 - With "reduce motion" on, menus open without movement.

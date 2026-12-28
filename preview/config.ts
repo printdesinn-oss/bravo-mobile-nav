@@ -111,7 +111,7 @@ export const createPreviewConfig = ({
       buttonName: "Sign in",
       navigationItems: [
         tab("Slots", "i-slots", "/"),
-        tab("Promos", "i-promos", "/promotions"),
+        tab(hasAllRows ? "Promotions and offers" : "Promos", "i-promos", "/promotions"),
         isPlayer ? tab("Inbox", "i-inbox", "?open=inbox", true) : tab("Live", "i-live", "/live")
       ],
       MobileNavigationV3: {
