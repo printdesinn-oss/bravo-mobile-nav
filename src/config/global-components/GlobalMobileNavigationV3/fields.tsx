@@ -175,6 +175,7 @@ const funMenuField: ObjectField<TFunMenuConfig> = {
       objectFields: {
         isHidden: createToggleField("Hide"),
         label: createTranslatableTextField({ label: "Label" }),
+        noStatusText: createTranslatableTextField({ label: "Text for a player with no status" }),
         buttonText: createTranslatableTextField({ label: "Button text" }),
         buttonUrl: createUrlField("Button URL")
       }

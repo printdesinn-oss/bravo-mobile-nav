@@ -36,7 +36,7 @@ const FunMenuLevelCard = ({ settings, isEditMode, className, onAction }: TFunMen
     return null;
   }
 
-  const { progress, reachedLevel } = status;
+  const { currentName, progress, reachedLevel } = status;
   const levelIcons = header?.HeaderV2?.statusBlockSettings?.levelIcons;
   const levelIcon = reachedLevel ? levelIcons?.[`vip${reachedLevel}` as keyof TStatusBlockLevelIcons] : null;
   // The ring leads to the next level, so it takes the colour of that level.
@@ -64,7 +64,7 @@ const FunMenuLevelCard = ({ settings, isEditMode, className, onAction }: TFunMen
             data-motion="ring"
             data-progress={progress}
             role="progressbar"
-            aria-label={settings.label}
+            aria-label={currentName ? settings.label : settings.noStatusText}
             aria-valuenow={Math.round(progress)}
             aria-valuemin={0}
             aria-valuemax={100}
@@ -121,8 +121,8 @@ const FunMenuLevelCard = ({ settings, isEditMode, className, onAction }: TFunMen
           )}
         </div>
         <div className={styles["level-card__body"]}>
-          <span className={styles["level-card__label"]}>{settings.label}</span>
-          <strong className={styles["level-card__name"]}>{status.currentName}</strong>
+          {currentName && <span className={styles["level-card__label"]}>{settings.label}</span>}
+          <strong className={styles["level-card__name"]}>{currentName ?? settings.noStatusText}</strong>
           <Button
             as={ButtonRenderAs.Link}
             href={settings.buttonUrl}

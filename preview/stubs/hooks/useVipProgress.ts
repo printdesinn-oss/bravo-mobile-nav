@@ -5,11 +5,11 @@ const HALF_WAY = 50;
 
 /**
  * On the site this is the answer of the backend.
- * Here `?now=1..6` is the status of this month and `?vip=0..6` the one earned for the next month (0: nothing yet).
+ * Here `?now=0..6` is the status of this month (0: none) and `?vip=0..6` the one earned for the next month (0: nothing yet).
  */
 const getProgress = (): TVipProgressResponse => {
   const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
-  const now = Math.min(NAMES.length, Math.max(1, Number(params.get("now") || 1)));
+  const now = Math.min(NAMES.length, Math.max(0, Number(params.get("now") || 1)));
   const earned = Math.min(NAMES.length, Math.max(0, Number(params.get("vip") || 2)));
   const activeIndex = Math.max(0, earned - 1);
   const levels = NAMES.map((name, index): TVipProgressLevel => {
@@ -22,7 +22,7 @@ const getProgress = (): TVipProgressResponse => {
       : { tagId: index + 1, name, state: "locked", progress: 0 };
   });
 
-  return { currentLevel: levels[now - 1], predictedLevel: earned ? levels[earned - 1] : null, levels };
+  return { currentLevel: now ? levels[now - 1] : null, predictedLevel: earned ? levels[earned - 1] : null, levels };
 };
 
 export const useVipProgress = ({ enabled }: { enabled: boolean; staleTime?: number }) => ({

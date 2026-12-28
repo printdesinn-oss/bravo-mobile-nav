@@ -54,6 +54,7 @@ export type TFunMenuRow = {
 export type TFunMenuLevelCard = {
   isHidden: boolean;
   label: string;
+  noStatusText: string;
   buttonText: string;
   buttonUrl: string;
 };

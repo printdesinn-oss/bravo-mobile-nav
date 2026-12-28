@@ -109,6 +109,7 @@ export const MOBILE_NAVIGATION_V3_DEFAULTS: TMobileNavigationV3Settings = {
     levelCard: {
       isHidden: false,
       label: "current VIP status",
+      noStatusText: "Get VIP status",
       buttonText: "Up my VIP",
       buttonUrl: Paths.Loyalty
     },

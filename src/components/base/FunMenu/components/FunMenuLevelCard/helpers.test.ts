@@ -4,7 +4,7 @@ import { getVipStatus } from "./helpers";
 const NAMES = ["Explorer", "Adventurer", "Challenger"];
 
 // As the backend answers: levels under the earned one are achieved, the earned one is active, the rest are locked.
-const getAnswer = (current: number, earned: number | null, progress: number): TVipProgressResponse => {
+const getAnswer = (current: number | null, earned: number | null, progress: number): TVipProgressResponse => {
   const levels = NAMES.map((name, index): TVipProgressLevel => {
     if (index === (earned ?? 0)) {
       return { tagId: index, name, state: "active", progress };
@@ -16,7 +16,7 @@ const getAnswer = (current: number, earned: number | null, progress: number): TV
   });
 
   return {
-    currentLevel: levels[current],
+    currentLevel: current === null ? null : levels[current],
     predictedLevel: earned === null ? null : levels[earned],
     levels
   } as TVipProgressResponse;
@@ -33,6 +33,10 @@ describe("getVipStatus", () => {
 
   it("has no earned level before the first one", () => {
     expect(getVipStatus(getAnswer(0, null, 30))).toEqual({ currentName: "Explorer", reachedLevel: null, progress: 30 });
+  });
+
+  it("keeps the way to the first level for a player with no status", () => {
+    expect(getVipStatus(getAnswer(null, null, 30))).toEqual({ currentName: null, reachedLevel: null, progress: 30 });
   });
 
   it("fills the ring on the last level and waits for the data", () => {

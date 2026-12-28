@@ -411,6 +411,17 @@ const checkNoVip = async () => {
 
   check("nothing earned yet: the name stays, the ring has no icon", (await card.innerText()).includes("Challenger") && (await card.locator("img").count()) === 0);
   await page.context().close();
+
+  const newcomer = await open({ width: 360, query: "&now=0&vip=0" });
+
+  await byId(newcomer, "fun-menu-coin").click();
+  await settle(newcomer);
+
+  const text = await byId(newcomer, "fun-menu-level-card").innerText();
+
+  check("no status: one line of text in place of the label and the name", text.includes("Get VIP status") && !text.includes("current VIP status"), text);
+  await byId(newcomer, "fun-menu-level-card").screenshot({ path: `${SHOTS}/no-status.png` });
+  await newcomer.context().close();
 };
 
 const checkAttention = async () => {
